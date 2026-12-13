@@ -19,6 +19,10 @@ const els = {
   themeToggleLabel: document.getElementById("theme-toggle-label"),
   pageScout: document.getElementById("page-scout"),
   pageBenchmarks: document.getElementById("page-benchmarks"),
+  pageBangalore: document.getElementById("page-bangalore"),
+  pageTexas: document.getElementById("page-texas"),
+  bangaloreMount: document.getElementById("bangalore-mount"),
+  texasMount: document.getElementById("texas-mount"),
   statusDot: document.getElementById("status-dot"),
   requestForm: document.getElementById("request-form"),
   roleInput: document.getElementById("input-role"),
@@ -81,17 +85,29 @@ const effectsEnabled = !reducedMotion && !coarsePointer;
 
 // Sidebar & Page Switching
 function switchPage(pageName) {
-  const showScout = pageName === "scout";
-  els.pageScout.hidden = !showScout;
-  els.pageBenchmarks.hidden = showScout;
-  document.querySelectorAll(".side-nav-btn[data-page], .top-page-btn[data-page]").forEach((btn) => {
+  const pages = {
+    scout: els.pageScout,
+    benchmarks: els.pageBenchmarks,
+    bangalore: els.pageBangalore,
+    texas: els.pageTexas,
+  };
+  Object.entries(pages).forEach(([key, el]) => {
+    if (el) el.hidden = key !== pageName;
+  });
+  document.querySelectorAll(".side-nav-btn[data-page]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.page === pageName);
   });
   els.appLayout.classList.remove("mobile-open");
+
+  if (pageName === "bangalore") loadMarketPage("data_analyst_bangalore", els.bangaloreMount);
+  if (pageName === "texas") loadMarketPage("engineer_texas", els.texasMount);
 }
 
-document.querySelectorAll(".side-nav-btn[data-page], .top-page-btn[data-page]").forEach((btn) => {
-  btn.addEventListener("click", () => switchPage(btn.dataset.page));
+document.querySelectorAll(".side-nav-btn[data-page], [data-page-jump]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.page || btn.dataset.pageJump;
+    if (target) switchPage(target);
+  });
 });
 
 if (els.sidebarCollapse) {
@@ -820,6 +836,139 @@ async function loadMarketComparison() {
 }
 
 loadMarketComparison();
+
+// Dedicated Market Page Renderer (reuses Donut, Bar, Pay & Table components)
+async function loadMarketPage(sampleName, mountEl) {
+  if (!mountEl) return;
+  mountEl.innerHTML = `<div class="card"><p class="muted">Loading ${escapeHtml(sampleName)} stats...</p></div>`;
+  try {
+    const res = await fetch(`/api/samples/${sampleName}`);
+    if (!res.ok) throw new Error("Sample unavailable.");
+    const data = await res.json();
+    const brief = data.brief || {};
+    const stats = data.stats || {};
+    state.stats = stats;
+    state.brief = brief;
+    const cleaned = stats.cleaned_count ?? 0;
+    els.proofLauncherCount.textContent = String(cleaned);
+    if (els.sidebarProofCount) els.sidebarProofCount.textContent = String(cleaned);
+
+    const salary = stats.salary || {};
+    const cur = salary.currency || "USD";
+    const outlook = brief.outlook || "Competitive";
+    const outlookCls = outlook === "Favourable" ? "pill-emerald" : outlook === "Hard to fill" ? "pill-copper" : "pill-neutral";
+
+    const disclosedCount = salary.disclosed_count || 0;
+    const predictedCount = salary.predicted_excluded_count || 0;
+    const undisclosedCount = Math.max(0, cleaned - disclosedCount - predictedCount);
+    const staleCount = stats.stale_over_30d_count || 0;
+    const freshCount = Math.max(0, cleaned - staleCount);
+
+    const topSkills = stats.top_skills || [];
+    const topEmployers = stats.top_employers || [];
+    const maxEmp = Math.max(...topEmployers.map((e) => e.count || 1), 1);
+    const postings = Object.values(stats.posting_lookup || {}).slice(0, 25);
+
+    mountEl.innerHTML = `
+      <div class="card spotlight-card">
+        <div class="brief-hero-top">
+          <div>
+            <div class="eyebrow">MARKET SNAPSHOT</div>
+            <h2 class="brief-heading">${escapeHtml((brief.recommendations && brief.recommendations.title) || sampleName)}</h2>
+          </div>
+          <span class="pill ${outlookCls}">${escapeHtml(outlook)}</span>
+        </div>
+        <p class="outlook-reason">${escapeHtml(brief.outlook_reason || "")}</p>
+        <p class="brief-summary">${escapeHtml(brief.summary || "")}</p>
+        <div class="kpi-grid">
+          <div class="kpi-box"><span class="kpi-label">ADZUNA MATCHES</span><span class="kpi-value">${stats.total_matching_count ?? 0}</span></div>
+          <div class="kpi-box"><span class="kpi-label">CLEANED POSTINGS</span><span class="kpi-value">${cleaned}</span></div>
+          <div class="kpi-box"><span class="kpi-label">DISTINCT EMPLOYERS</span><span class="kpi-value">${stats.distinct_employers ?? 0}</span></div>
+          <div class="kpi-box"><span class="kpi-label">MEDIAN ANNUAL (${escapeHtml(cur)})</span><span class="kpi-value">${salary.median != null ? Math.round(salary.median).toLocaleString() : "N/A"}</span></div>
+        </div>
+      </div>
+
+      <div class="brief-columns">
+        <div class="card spotlight-card">
+          <div class="eyebrow">COMPENSATION</div>
+          <h3 class="section-title">Disclosed Annual Pay (${escapeHtml(cur)})</h3>
+          ${salary.median != null ? `
+            <div class="pay-band-bar">
+              <div class="pay-numbers">
+                <span>P25: ${cur} ${Math.round(salary.p25).toLocaleString()}</span>
+                <strong>Median: ${cur} ${Math.round(salary.median).toLocaleString()}</strong>
+                <span>P75: ${cur} ${Math.round(salary.p75).toLocaleString()}</span>
+              </div>
+              <div class="pay-track"><div class="pay-fill"></div></div>
+            </div>
+            <p class="muted">Based on ${disclosedCount} disclosed salaries (${predictedCount} predicted excluded).</p>
+          ` : `<p class="muted">Not enough disclosed salary data.</p>`}
+        </div>
+        <div class="card spotlight-card">
+          <div class="eyebrow">BREAKDOWN · DONUT CHARTS</div>
+          <h3 class="section-title">Pay Transparency &amp; Freshness</h3>
+          <div class="donut-grid">
+            ${renderDonutSVG([
+              { label: "Disclosed Pay", value: disclosedCount, color: "var(--accent)" },
+              { label: "Predicted Excluded", value: predictedCount, color: "var(--amber)" },
+              { label: "No Pay Listed", value: undisclosedCount, color: "var(--muted)" },
+            ])}
+            ${renderDonutSVG([
+              { label: "Fresh ≤30d", value: freshCount, color: "var(--accent)" },
+              { label: "Older >30d", value: staleCount, color: "var(--copper)" },
+            ])}
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-columns">
+        <div class="card spotlight-card">
+          <div class="eyebrow">SKILLS BAR CHART</div>
+          <h3 class="section-title">Top Requested Skills (${stats.skills_visible_count || 0}/${cleaned} visible)</h3>
+          <div class="skills-bars">
+            ${topSkills.map((sk) => `
+              <div class="skill-row">
+                <div class="skill-row-head"><strong>${escapeHtml(sk.name)}</strong><span>${sk.count}/${sk.denominator} (${sk.share_pct}%)</span></div>
+                <div class="skill-track"><div class="skill-fill" style="width:${Math.min(100, sk.share_pct)}%"></div></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="card spotlight-card">
+          <div class="eyebrow">EMPLOYERS BAR CHART</div>
+          <h3 class="section-title">Top Hiring Employers</h3>
+          <div class="skills-bars">
+            ${topEmployers.map((emp) => `
+              <div class="skill-row">
+                <div class="skill-row-head"><strong>${escapeHtml(emp.name)}</strong><span>${emp.count} posting(s)</span></div>
+                <div class="skill-track"><div class="skill-fill employer-fill" style="width:${Math.round(((emp.count || 0) / maxEmp) * 100)}%"></div></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="card spotlight-card">
+        <div class="eyebrow">SAMPLE POSTINGS LEDGER (FIRST ${postings.length})</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Pay</th><th>Link</th></tr></thead>
+            <tbody>
+              ${postings.map((p) => {
+                let pay = "Not disclosed";
+                if (p.salary_is_predicted) pay = "Predicted (excluded)";
+                else if (p.salary_min != null || p.salary_max != null) pay = `${p.currency || ""} ${p.salary_min ?? ""}–${p.salary_max ?? ""}`;
+                return `<tr><td><strong>${escapeHtml(p.title)}</strong></td><td>${escapeHtml(p.company)}</td><td>${escapeHtml(p.location)}</td><td>${escapeHtml(pay)}</td><td>${p.redirect_url ? `<a href="${escapeHtml(p.redirect_url)}" target="_blank" rel="noopener">Adzuna ↗</a>` : "—"}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    mountEl.innerHTML = `<div class="card error-card"><p>${escapeHtml(err.message)}</p></div>`;
+  }
+}
 
 // Cursor Effects
 if (effectsEnabled) {

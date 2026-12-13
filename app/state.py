@@ -19,6 +19,7 @@ class AgentState(TypedDict, total=False):
     """
 
     request: dict[str, Any]
+    needs_clarification: bool
     questions: list[dict[str, Any]]
     answers: list[dict[str, Any]]
     clarification_rounds: int

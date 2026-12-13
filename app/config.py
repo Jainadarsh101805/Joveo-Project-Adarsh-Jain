@@ -40,10 +40,10 @@ class Settings:
         or os.getenv("GOOGLE_API_KEY", "")
     )
     primary_model: str = field(
-        default_factory=lambda: os.getenv("PRIMARY_MODEL", "gemini-2.5-flash")
+        default_factory=lambda: os.getenv("PRIMARY_MODEL", "gemini-3.5-flash")
     )
     fallback_model: str = field(
-        default_factory=lambda: os.getenv("FALLBACK_MODEL", "gemini-2.5-flash-lite")
+        default_factory=lambda: os.getenv("FALLBACK_MODEL", "gemini-3.5-flash-lite")
     )
 
     # Adzuna API configuration

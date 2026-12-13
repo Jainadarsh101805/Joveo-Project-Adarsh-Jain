@@ -1,0 +1,508 @@
+/* Talent Market Scout — SSE Client, Flight Recorder, Evidence Lens & Offer Slider */
+
+const state = {
+  threadId: null,
+  isRunning: false,
+  stats: null,
+  brief: null,
+  selectedChoices: new Set(),
+};
+
+const els = {
+  themeToggle: document.getElementById("theme-toggle"),
+  statusDot: document.getElementById("status-dot"),
+  requestForm: document.getElementById("request-form"),
+  roleInput: document.getElementById("input-role"),
+  locationInput: document.getElementById("input-location"),
+  seniorityInput: document.getElementById("input-seniority"),
+  modeInput: document.getElementById("input-mode"),
+  currencyInput: document.getElementById("input-currency"),
+  recorderScreen: document.getElementById("screen-recorder"),
+  runStatusPill: document.getElementById("run-status-pill"),
+  logStrip: document.getElementById("log-strip"),
+  clarifyScreen: document.getElementById("screen-clarify"),
+  clarifyQuestions: document.getElementById("clarify-questions"),
+  clarifyForm: document.getElementById("clarify-form"),
+  clarifyInput: document.getElementById("clarify-input"),
+  errorScreen: document.getElementById("screen-error"),
+  errorMessage: document.getElementById("error-message"),
+  briefScreen: document.getElementById("screen-brief"),
+  briefTitle: document.getElementById("brief-title"),
+  outlookBadge: document.getElementById("outlook-badge"),
+  outlookReason: document.getElementById("outlook-reason"),
+  briefSummary: document.getElementById("brief-summary"),
+  kpiGrid: document.getElementById("kpi-grid"),
+  payConfidencePill: document.getElementById("pay-confidence-pill"),
+  payContent: document.getElementById("pay-content"),
+  offerSliderWrap: document.getElementById("offer-slider-wrap"),
+  offerSlider: document.getElementById("offer-slider"),
+  offerSliderValue: document.getElementById("offer-slider-value"),
+  offerPercentileResult: document.getElementById("offer-percentile-result"),
+  skillsCoveragePill: document.getElementById("skills-coverage-pill"),
+  skillsBars: document.getElementById("skills-bars"),
+  insightsList: document.getElementById("insights-list"),
+  recommendationsBox: document.getElementById("recommendations-box"),
+  runNotesList: document.getElementById("run-notes-list"),
+  exportMd: document.getElementById("export-md"),
+  exportJson: document.getElementById("export-json"),
+  evidenceRing: document.getElementById("evidence-ring"),
+  evidencePreview: document.getElementById("evidence-preview"),
+  evidenceDrawer: document.getElementById("evidence-drawer"),
+  drawerTitle: document.getElementById("drawer-title"),
+  drawerBody: document.getElementById("drawer-body"),
+  drawerClose: document.getElementById("drawer-close"),
+};
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+const effectsEnabled = !reducedMotion && !coarsePointer;
+
+// Theme Toggle (Dark Obsidian <-> Light Export Paper)
+els.themeToggle.addEventListener("click", () => {
+  const html = document.documentElement;
+  const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  html.setAttribute("data-theme", next);
+  els.themeToggle.textContent = next === "dark" ? "Light Export Theme" : "Dark Obsidian Theme";
+});
+
+// Preset Pills
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    els.roleInput.value = btn.dataset.role || "";
+    els.locationInput.value = btn.dataset.location || "";
+  });
+});
+
+// Flight Recorder Helpers
+function resetRecorder() {
+  els.recorderScreen.hidden = false;
+  els.clarifyScreen.hidden = true;
+  els.errorScreen.hidden = true;
+  els.briefScreen.hidden = true;
+  els.evidenceDrawer.hidden = true;
+  els.logStrip.innerHTML = "";
+  document.querySelectorAll(".graph-node").forEach((el) => {
+    el.classList.remove("active", "done");
+  });
+}
+
+function markNode(nodeName, logLines = []) {
+  document.querySelectorAll(".graph-node.active").forEach((el) => {
+    el.classList.remove("active");
+    el.classList.add("done");
+  });
+  const target = document.querySelector(`.graph-node[data-node="${nodeName}"]`);
+  if (target) target.classList.add("active");
+
+  logLines.forEach((line) => {
+    const div = document.createElement("div");
+    div.textContent = `> ${line}`;
+    els.logStrip.appendChild(div);
+  });
+  els.logStrip.scrollTop = els.logStrip.scrollHeight;
+}
+
+function setRunning(running, label) {
+  state.isRunning = running;
+  els.statusDot.classList.toggle("running", running);
+  els.runStatusPill.textContent = label;
+}
+
+// SSE Stream Reader over fetch()
+async function streamSSE(url, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok || !res.body) {
+    throw new Error(`Server error (${res.status})`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop() || "";
+
+    for (const part of parts) {
+      let eventName = "message";
+      let dataStr = "";
+      for (const line of part.split("\n")) {
+        if (line.startsWith("event: ")) eventName = line.slice(7).trim();
+        else if (line.startsWith("data: ")) dataStr += line.slice(6);
+      }
+      if (!dataStr) continue;
+      handleSSEEvent(eventName, JSON.parse(dataStr));
+    }
+  }
+}
+
+function handleSSEEvent(event, data) {
+  if (event === "started") {
+    state.threadId = data.thread_id;
+    setRunning(true, "RUNNING");
+  } else if (event === "node") {
+    markNode(data.node, data.run_log || []);
+  } else if (event === "interrupt") {
+    state.threadId = data.thread_id;
+    setRunning(false, "PAUSED · CLARIFY");
+    markNode("ask_user", ["Paused for human clarification"]);
+    renderClarify(data.payload || {});
+  } else if (event === "complete") {
+    state.threadId = data.thread_id;
+    state.stats = data.stats || {};
+    state.brief = data.brief || {};
+    document.querySelectorAll(".graph-node.active").forEach((el) => {
+      el.classList.remove("active");
+      el.classList.add("done");
+    });
+    setRunning(false, "COMPLETE");
+    renderBrief();
+  } else if (event === "error") {
+    setRunning(false, "ERROR");
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = data.message || "Unexpected error";
+  }
+}
+
+els.requestForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  resetRecorder();
+  setRunning(true, "CONNECTING");
+  try {
+    await streamSSE("/api/runs", {
+      role: els.roleInput.value.trim(),
+      location: els.locationInput.value.trim(),
+      seniority: els.seniorityInput.value || null,
+      work_mode: els.modeInput.value || null,
+      currency: els.currencyInput.value || null,
+    });
+  } catch (err) {
+    setRunning(false, "ERROR");
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = err.message;
+  }
+});
+
+// Clarify Screen
+function renderClarify(payload) {
+  els.clarifyScreen.hidden = false;
+  els.clarifyQuestions.innerHTML = "";
+  state.selectedChoices.clear();
+  els.clarifyInput.value = "";
+
+  const questions = payload.questions || [];
+  questions.forEach((q) => {
+    const card = document.createElement("div");
+    card.className = "clarify-q-card";
+    const p = document.createElement("p");
+    p.className = "clarify-q-text";
+    p.textContent = q.question;
+    card.appendChild(p);
+
+    const chips = document.createElement("div");
+    chips.className = "clarify-chips";
+    (q.choices || []).forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = choice;
+      btn.addEventListener("click", () => {
+        if (state.selectedChoices.has(choice)) {
+          state.selectedChoices.delete(choice);
+          btn.classList.remove("selected");
+        } else {
+          state.selectedChoices.add(choice);
+          btn.classList.add("selected");
+        }
+        els.clarifyInput.value = Array.from(state.selectedChoices).join(", ");
+      });
+      chips.appendChild(btn);
+    });
+    card.appendChild(chips);
+    els.clarifyQuestions.appendChild(card);
+  });
+}
+
+els.clarifyForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!state.threadId) return;
+  const answer = els.clarifyInput.value.trim();
+  if (!answer) return;
+  els.clarifyScreen.hidden = true;
+  setRunning(true, "RESUMING");
+  try {
+    await streamSSE(`/api/runs/${state.threadId}/resume`, { answer });
+  } catch (err) {
+    setRunning(false, "ERROR");
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = err.message;
+  }
+});
+
+// Evidence Lens ("Show me the proof")
+function getPostingsByIds(ids) {
+  const lookup = (state.stats && state.stats.posting_lookup) || {};
+  return (ids || []).map((id) => lookup[id]).filter(Boolean);
+}
+
+function attachEvidenceTrigger(el, title, postingIds) {
+  el.dataset.proofTitle = title;
+  el.dataset.proofCount = String((postingIds || []).length);
+
+  const showPreview = (x, y) => {
+    const posts = getPostingsByIds(postingIds).slice(0, 3);
+    if (!posts.length) return;
+    els.evidencePreview.innerHTML = `
+      <div class="eyebrow">PROOF PREVIEW (${postingIds.length} POSTINGS)</div>
+      ${posts.map((p) => `<div><strong>${escapeHtml(p.title)}</strong> · ${escapeHtml(p.company)}</div>`).join("")}
+    `;
+    els.evidencePreview.style.left = `${Math.min(x + 18, window.innerWidth - 360)}px`;
+    els.evidencePreview.style.top = `${Math.min(y + 18, window.innerHeight - 160)}px`;
+    els.evidencePreview.hidden = false;
+  };
+
+  el.addEventListener("mouseenter", (e) => {
+    if (effectsEnabled) els.evidenceRing.classList.add("visible");
+    showPreview(e.clientX, e.clientY);
+  });
+  el.addEventListener("mousemove", (e) => {
+    if (!els.evidencePreview.hidden) {
+      els.evidencePreview.style.left = `${Math.min(e.clientX + 18, window.innerWidth - 360)}px`;
+      els.evidencePreview.style.top = `${Math.min(e.clientY + 18, window.innerHeight - 160)}px`;
+    }
+  });
+  el.addEventListener("mouseleave", () => {
+    els.evidenceRing.classList.remove("visible");
+    els.evidencePreview.hidden = true;
+  });
+  el.addEventListener("focus", () => {
+    const rect = el.getBoundingClientRect();
+    showPreview(rect.left, rect.bottom);
+  });
+  el.addEventListener("blur", () => {
+    els.evidencePreview.hidden = true;
+  });
+  el.addEventListener("click", () => openProofDrawer(title, postingIds));
+}
+
+function openProofDrawer(title, postingIds) {
+  const posts = getPostingsByIds(postingIds);
+  els.drawerTitle.textContent = `${title} (${posts.length} postings)`;
+  els.drawerBody.innerHTML = posts.length
+    ? posts
+        .map(
+          (p) => `
+      <article class="posting-card">
+        <strong>${escapeHtml(p.title)}</strong>
+        <div class="muted">${escapeHtml(p.company)} · ${escapeHtml(p.location)}</div>
+        <p>${escapeHtml(p.description || "")}</p>
+        ${p.redirect_url ? `<a href="${escapeHtml(p.redirect_url)}" target="_blank" rel="noopener">Open on Adzuna ↗</a>` : ""}
+      </article>`
+        )
+        .join("")
+    : `<p class="muted">No individual postings attached to this metric.</p>`;
+  els.evidenceDrawer.hidden = false;
+}
+
+els.drawerClose.addEventListener("click", () => {
+  els.evidenceDrawer.hidden = true;
+});
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Render Brief
+function renderBrief() {
+  const brief = state.brief || {};
+  const stats = state.stats || {};
+  const salary = stats.salary || {};
+  const allIds = stats.all_posting_ids || [];
+
+  els.briefScreen.hidden = false;
+  els.briefTitle.textContent = `${(brief.recommendations && brief.recommendations.title) || "Talent"} — Market Brief`;
+  els.outlookReason.textContent = brief.outlook_reason || "";
+  els.briefSummary.textContent = brief.summary || "";
+
+  // Outlook Badge
+  const outlook = brief.outlook || "Competitive";
+  els.outlookBadge.textContent = outlook;
+  els.outlookBadge.className = "pill " + (
+    outlook === "Favourable" ? "pill-emerald" :
+    outlook === "Hard to fill" ? "pill-copper" :
+    outlook === "Insufficient data" ? "pill-amber" : "pill-neutral"
+  );
+
+  // Exports
+  els.exportMd.href = `/api/runs/${state.threadId}/export?format=md`;
+  els.exportJson.href = `/api/runs/${state.threadId}/export?format=json`;
+
+  // KPI Grid
+  els.kpiGrid.innerHTML = "";
+  const kpis = [
+    { label: "ADZUNA TOTAL MATCHES", value: stats.total_matching_count ?? 0, ids: allIds },
+    { label: "CLEANED POSTINGS", value: stats.cleaned_count ?? 0, ids: allIds },
+    { label: "DISTINCT EMPLOYERS", value: stats.distinct_employers ?? 0, ids: allIds },
+    {
+      label: `MEDIAN ANNUAL (${salary.currency || "USD"})`,
+      value: salary.median != null ? Math.round(salary.median).toLocaleString() : "N/A",
+      ids: salary.posting_ids || [],
+    },
+  ];
+  kpis.forEach((k) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "kpi-box";
+    btn.innerHTML = `<span class="kpi-label">${escapeHtml(k.label)}</span><span class="kpi-value">${escapeHtml(String(k.value))}</span>`;
+    attachEvidenceTrigger(btn, k.label, k.ids);
+    els.kpiGrid.appendChild(btn);
+  });
+
+  // Compensation & Offer Percentile Slider (pure code)
+  const payConf = salary.confidence || "Low";
+  els.payConfidencePill.textContent = salary.median != null ? `${payConf} (n=${salary.disclosed_count})` : "Thin data";
+  els.payConfidencePill.className = `pill ${payConf === "High" ? "pill-emerald" : payConf === "Medium" ? "pill-neutral" : "pill-amber"}`;
+
+  if (salary.median != null) {
+    const cur = salary.currency || "USD";
+    els.payContent.innerHTML = `
+      <div class="pay-band-bar">
+        <div class="pay-numbers">
+          <span>P25: ${cur} ${Math.round(salary.p25).toLocaleString()}</span>
+          <strong>Median: ${cur} ${Math.round(salary.median).toLocaleString()}</strong>
+          <span>P75: ${cur} ${Math.round(salary.p75).toLocaleString()}</span>
+        </div>
+        <div class="pay-track"><div class="pay-fill"></div></div>
+      </div>
+      <p class="muted">Based on ${salary.disclosed_count} disclosed salaries (${salary.predicted_excluded_count || 0} predicted excluded).</p>
+    `;
+
+    // Configure Offer Slider from disclosed P25..P75 (extended ±30%)
+    const minVal = Math.max(1000, Math.round(salary.p25 * 0.7));
+    const maxVal = Math.round(salary.p75 * 1.3);
+    els.offerSlider.min = String(minVal);
+    els.offerSlider.max = String(maxVal);
+    els.offerSlider.value = String(Math.round(salary.median));
+    els.offerSliderWrap.hidden = false;
+
+    const updateSlider = () => {
+      const offer = Number(els.offerSlider.value);
+      els.offerSliderValue.textContent = `${cur} ${offer.toLocaleString()}`;
+      const lookup = stats.posting_lookup || {};
+      const disclosed = (salary.posting_ids || [])
+        .map((id) => lookup[id])
+        .filter(Boolean)
+        .map((p) => {
+          if (p.salary_min != null && p.salary_max != null) return (p.salary_min + p.salary_max) / 2;
+          return p.salary_min ?? p.salary_max ?? 0;
+        })
+        .filter((v) => v > 0);
+      const below = disclosed.filter((v) => offer > v).length;
+      const pct = disclosed.length ? Math.round((below / disclosed.length) * 100) : 50;
+      els.offerPercentileResult.textContent = `This offer is above ${pct}% of disclosed salaries (n=${disclosed.length}).`;
+    };
+    els.offerSlider.oninput = updateSlider;
+    updateSlider();
+  } else {
+    els.offerSliderWrap.hidden = true;
+    els.payContent.innerHTML = `<p class="muted">Not enough disclosed salary data (${salary.disclosed_count || 0} disclosed; ${salary.predicted_excluded_count || 0} predicted excluded).</p>`;
+  }
+
+  // Skills Bars
+  els.skillsCoveragePill.textContent = `Visible in ${stats.skills_visible_count || 0} of ${stats.cleaned_count || 0}`;
+  els.skillsBars.innerHTML = "";
+  const topSkills = stats.top_skills || [];
+  if (!topSkills.length) {
+    els.skillsBars.innerHTML = `<p class="muted">Not enough skill detail in Adzuna snippets.</p>`;
+  } else {
+    topSkills.forEach((sk) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "skill-row";
+      row.innerHTML = `
+        <div class="skill-row-head">
+          <strong>${escapeHtml(sk.name)}</strong>
+          <span>${sk.count}/${sk.denominator} (${sk.share_pct}%)</span>
+        </div>
+        <div class="skill-track"><div class="skill-fill" style="width:${Math.min(100, sk.share_pct)}%"></div></div>
+      `;
+      attachEvidenceTrigger(row, `Skill: ${sk.name}`, sk.posting_ids || []);
+      els.skillsBars.appendChild(row);
+    });
+  }
+
+  // Insights
+  els.insightsList.innerHTML = "";
+  (brief.insights || []).forEach((ins) => {
+    const li = document.createElement("li");
+    li.className = "insight-item";
+    const confClass = ins.confidence === "High" ? "pill-emerald" : ins.confidence === "Medium" ? "pill-neutral" : "pill-amber";
+    li.innerHTML = `<span class="pill ${confClass}">${escapeHtml(ins.confidence)} · n=${ins.n}</span> <p>${escapeHtml(ins.text)}</p>`;
+    const proofBtn = document.createElement("button");
+    proofBtn.type = "button";
+    proofBtn.className = "proof-trigger";
+    proofBtn.textContent = `Show proof (${(ins.posting_ids || []).length})`;
+    attachEvidenceTrigger(proofBtn, "Insight Evidence", ins.posting_ids || []);
+    li.appendChild(proofBtn);
+    els.insightsList.appendChild(li);
+  });
+
+  // Recommendations & Run Notes
+  const rec = brief.recommendations || {};
+  els.recommendationsBox.innerHTML = `
+    <p><strong>Suggested Title:</strong> ${escapeHtml(rec.title || "")}</p>
+    <p><strong>Salary Band:</strong> ${escapeHtml(rec.salary_band || "")}</p>
+    <p><strong>Lead Skills:</strong> ${escapeHtml((rec.top_skills || []).join(", ") || "Not enough data")}</p>
+  `;
+  els.runNotesList.innerHTML = (brief.run_notes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+}
+
+// Cursor Effects (Evidence Ring, Spotlight Glow, Magnetic Button, Radar Ripple)
+if (effectsEnabled) {
+  window.addEventListener("mousemove", (e) => {
+    els.evidenceRing.style.left = `${e.clientX}px`;
+    els.evidenceRing.style.top = `${e.clientY}px`;
+  });
+
+  document.querySelectorAll(".spotlight-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  });
+
+  document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+      btn.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+
+  window.addEventListener("click", (e) => {
+    if (!state.isRunning) return;
+    const ripple = document.createElement("span");
+    ripple.className = "radar-ripple";
+    ripple.style.left = `${e.clientX}px`;
+    ripple.style.top = `${e.clientY}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 800);
+  });
+}

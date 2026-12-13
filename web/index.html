@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Market Scout — Obsidian Control Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Evidence Lens Cursor Ring + Floating Preview -->
+  <div id="evidence-ring" class="evidence-ring" aria-hidden="true"><span>PROOF</span></div>
+  <div id="evidence-preview" class="evidence-preview" role="tooltip" hidden></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot" id="status-dot" aria-hidden="true"></span>
+      <span class="brand-name">TALENT MARKET SCOUT</span>
+      <span class="brand-tag">SOURCE: ADZUNA JOBS API</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle light export theme">
+        Light Export Theme
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 1. REQUEST SCREEN -->
+    <section class="card spotlight-card request-card" id="screen-request">
+      <div class="eyebrow">01 · HIRING INTAKE</div>
+      <form id="request-form" class="madlibs-form">
+        <p class="madlibs-sentence">
+          I need a
+          <input id="input-role" name="role" type="text" placeholder="Data Analyst" required aria-label="Role" />
+          in
+          <input id="input-location" name="location" type="text" placeholder="Bangalore" required aria-label="Location" />,
+          <select id="input-seniority" name="seniority" aria-label="Seniority">
+            <option value="">any level</option>
+            <option value="junior">junior</option>
+            <option value="mid">mid-level</option>
+            <option value="senior">senior</option>
+            <option value="lead">lead / staff</option>
+          </select>,
+          <select id="input-mode" name="work_mode" aria-label="Work mode">
+            <option value="">any mode</option>
+            <option value="remote">remote</option>
+            <option value="hybrid">hybrid</option>
+            <option value="onsite">onsite</option>
+          </select>.
+        </p>
+
+        <div class="request-controls">
+          <div class="presets" aria-label="Quick presets">
+            <span class="preset-label">Presets:</span>
+            <button type="button" class="chip preset-btn" data-role="Data Analyst" data-location="Bangalore">Data Analyst · Bangalore</button>
+            <button type="button" class="chip preset-btn" data-role="Engineer" data-location="Texas">Engineer · Texas (Pause Demo)</button>
+            <button type="button" class="chip preset-btn" data-role="Quantum Compiler Engineer" data-location="Marfa, Texas">Niche Role (Retry Demo)</button>
+          </div>
+          <div class="launch-group">
+            <label class="currency-wrap">
+              <span>Currency</span>
+              <select id="input-currency" name="currency">
+                <option value="">Auto</option>
+                <option value="INR">INR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </label>
+            <button id="launch-btn" type="submit" class="btn btn-primary btn-magnetic">
+              Launch Scout
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. FLIGHT RECORDER (LIVE GRAPH) -->
+    <section class="card spotlight-card recorder-card" id="screen-recorder" hidden>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 · FLIGHT RECORDER</div>
+          <h2 class="section-title">Live LangGraph Execution</h2>
+        </div>
+        <span id="run-status-pill" class="pill pill-neutral">IDLE</span>
+      </div>
+
+      <div class="graph-track" id="graph-track" aria-label="Agent execution graph">
+        <div class="graph-node" data-node="intake">intake</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="check_clarity">check_clarity</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node graph-branch" data-node="ask_user">ask_user ⏸</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="plan_search">plan_search</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="fetch_agent">fetch_agent</div>
+        <span class="graph-arrow">↔</span>
+        <div class="graph-node" data-node="tools">tools (Adzuna)</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="clean_dedupe">clean_dedupe</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node graph-branch" data-node="broaden">broaden ↺</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="analyse_batch">analyse_batch</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="merge_stats">merge_stats</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="write_brief">write_brief</div>
+        <span class="graph-arrow">→</span>
+        <div class="graph-node" data-node="verify_numbers">verify_numbers</div>
+      </div>
+
+      <div class="log-strip" id="log-strip" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. CLARIFY PAUSE SCREEN -->
+    <section class="card spotlight-card clarify-card" id="screen-clarify" hidden>
+      <div class="eyebrow">03 · HUMAN-IN-THE-LOOP PAUSE</div>
+      <h2 class="section-title">Quick Clarification Needed</h2>
+      <p class="muted" id="clarify-subtitle">Select chips or type your preference to resume on the same thread.</p>
+      <div id="clarify-questions" class="clarify-questions"></div>
+      <form id="clarify-form" class="clarify-form">
+        <input id="clarify-input" type="text" placeholder="e.g., Software Engineer in Austin, Texas" required />
+        <button type="submit" class="btn btn-primary btn-magnetic">Resume Scout</button>
+      </form>
+    </section>
+
+    <!-- ERROR BANNER -->
+    <section class="card error-card" id="screen-error" hidden role="alert">
+      <div class="eyebrow">SYSTEM ALERT</div>
+      <p id="error-message"></p>
+    </section>
+
+    <!-- 4. BRIEF SCREEN ("SHOW ME THE PROOF") -->
+    <section id="screen-brief" class="brief-layout" hidden>
+      <div class="card spotlight-card brief-hero">
+        <div class="brief-hero-top">
+          <div>
+            <div class="eyebrow">04 · EVIDENCE-BACKED MARKET BRIEF</div>
+            <h1 id="brief-title" class="brief-heading">Talent Market Brief</h1>
+          </div>
+          <div class="export-actions">
+            <span id="outlook-badge" class="pill pill-emerald">Competitive</span>
+            <a id="export-md" class="btn btn-ghost" href="#" download>Export .MD</a>
+            <a id="export-json" class="btn btn-ghost" href="#" download>Export .JSON</a>
+          </div>
+        </div>
+        <p id="outlook-reason" class="outlook-reason"></p>
+        <p id="brief-summary" class="brief-summary"></p>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+      </div>
+
+      <div class="brief-columns">
+        <!-- Compensation + Offer Slider -->
+        <div class="card spotlight-card">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">COMPENSATION</div>
+              <h2 class="section-title">Disclosed Annual Pay</h2>
+            </div>
+            <span id="pay-confidence-pill" class="pill pill-amber">Low</span>
+          </div>
+          <div id="pay-content"></div>
+          <div id="offer-slider-wrap" class="offer-slider-wrap" hidden>
+            <div class="slider-header">
+              <span>Offer Percentile Simulator (Code-Only)</span>
+              <strong id="offer-slider-value">—</strong>
+            </div>
+            <input id="offer-slider" type="range" min="0" max="100" value="50" aria-label="Simulated annual salary offer" />
+            <p id="offer-percentile-result" class="slider-result"></p>
+          </div>
+        </div>
+
+        <!-- Skills Coverage -->
+        <div class="card spotlight-card">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">SKILLS</div>
+              <h2 class="section-title">Most-Requested Skills</h2>
+            </div>
+            <span id="skills-coverage-pill" class="pill pill-neutral">—</span>
+          </div>
+          <div id="skills-bars" class="skills-bars"></div>
+        </div>
+      </div>
+
+      <!-- Insights + Recommendations -->
+      <div class="brief-columns">
+        <div class="card spotlight-card">
+          <div class="eyebrow">EVIDENCE-BACKED INSIGHTS</div>
+          <h2 class="section-title">Hover or Click Any Number for Proof</h2>
+          <ul id="insights-list" class="insights-list"></ul>
+        </div>
+
+        <div class="card spotlight-card">
+          <div class="eyebrow">RECOMMENDATIONS & RUN NOTES</div>
+          <h2 class="section-title">Action Plan</h2>
+          <div id="recommendations-box" class="recommendations-box"></div>
+          <ul id="run-notes-list" class="run-notes-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pinned Evidence Drawer -->
+  <aside id="evidence-drawer" class="evidence-drawer" aria-label="Pinned posting proof" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">SHOW ME THE PROOF · ADZUNA POSTINGS</div>
+        <h3 id="drawer-title" class="drawer-title">Supporting Postings</h3>
+      </div>
+      <button id="drawer-close" class="btn btn-ghost" type="button" aria-label="Close proof drawer">Close ✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

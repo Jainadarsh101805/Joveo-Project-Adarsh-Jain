@@ -10,7 +10,15 @@ const state = {
 };
 
 const els = {
+  appLayout: document.getElementById("app-layout"),
+  sidebarCollapse: document.getElementById("sidebar-collapse"),
+  mobileMenuBtn: document.getElementById("mobile-menu-btn"),
+  sidebarProofBtn: document.getElementById("sidebar-proof-btn"),
+  sidebarProofCount: document.getElementById("sidebar-proof-count"),
   themeToggle: document.getElementById("theme-toggle"),
+  themeToggleLabel: document.getElementById("theme-toggle-label"),
+  pageScout: document.getElementById("page-scout"),
+  pageBenchmarks: document.getElementById("page-benchmarks"),
   statusDot: document.getElementById("status-dot"),
   requestForm: document.getElementById("request-form"),
   roleInput: document.getElementById("input-role"),
@@ -71,12 +79,47 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
 const effectsEnabled = !reducedMotion && !coarsePointer;
 
+// Sidebar & Page Switching
+function switchPage(pageName) {
+  const showScout = pageName === "scout";
+  els.pageScout.hidden = !showScout;
+  els.pageBenchmarks.hidden = showScout;
+  document.querySelectorAll(".side-nav-btn[data-page], .top-page-btn[data-page]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.page === pageName);
+  });
+  els.appLayout.classList.remove("mobile-open");
+}
+
+document.querySelectorAll(".side-nav-btn[data-page], .top-page-btn[data-page]").forEach((btn) => {
+  btn.addEventListener("click", () => switchPage(btn.dataset.page));
+});
+
+if (els.sidebarCollapse) {
+  els.sidebarCollapse.addEventListener("click", () => {
+    els.appLayout.classList.toggle("sidebar-collapsed");
+  });
+}
+
+if (els.mobileMenuBtn) {
+  els.mobileMenuBtn.addEventListener("click", () => {
+    els.appLayout.classList.toggle("mobile-open");
+  });
+}
+
+if (els.sidebarProofBtn) {
+  els.sidebarProofBtn.addEventListener("click", () => {
+    els.proofLauncher.click();
+  });
+}
+
 // Theme Toggle
 els.themeToggle.addEventListener("click", () => {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
   html.setAttribute("data-theme", next);
-  els.themeToggle.textContent = next === "dark" ? "Light Export Theme" : "Dark Obsidian Theme";
+  if (els.themeToggleLabel) {
+    els.themeToggleLabel.textContent = next === "dark" ? "Light Export Theme" : "Dark Obsidian Theme";
+  }
 });
 
 // Preset Pills
@@ -100,6 +143,7 @@ async function loadSampleIntoDashboard(sampleName, scrollToBrief = false) {
     els.planScreen.hidden = true;
     els.errorScreen.hidden = true;
     setRunning(false, `SAMPLE · ${sampleName.toUpperCase()}`);
+    switchPage("scout");
     renderBrief();
     if (scrollToBrief) {
       els.briefScreen.scrollIntoView({ behavior: "smooth" });
@@ -473,7 +517,9 @@ function renderBrief() {
   const allIds = stats.all_posting_ids || [];
 
   els.briefScreen.hidden = false;
-  els.proofLauncherCount.textContent = String(stats.cleaned_count ?? 0);
+  const cleanedTotal = String(stats.cleaned_count ?? 0);
+  els.proofLauncherCount.textContent = cleanedTotal;
+  if (els.sidebarProofCount) els.sidebarProofCount.textContent = cleanedTotal;
   els.briefTitle.textContent = `${(brief.recommendations && brief.recommendations.title) || "Talent"} — Market Brief`;
   els.outlookReason.textContent = brief.outlook_reason || "";
   els.briefSummary.textContent = brief.summary || "";
@@ -774,7 +820,6 @@ async function loadMarketComparison() {
 }
 
 loadMarketComparison();
-loadSampleIntoDashboard("data_analyst_bangalore", false);
 
 // Cursor Effects
 if (effectsEnabled) {

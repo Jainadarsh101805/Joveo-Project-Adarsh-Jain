@@ -33,7 +33,7 @@ def test_static_ui_served_and_zero_blue() -> None:
     client = TestClient(app)
     res = client.get("/")
     assert res.status_code == 200
-    assert "TALENT MARKET SCOUT" in res.text
+    assert "Talent Market Scout" in res.text
 
     css = Path("web/styles.css").read_text(encoding="utf-8").lower()
     for forbidden in ("navy", "teal", "cyan", "blue"):

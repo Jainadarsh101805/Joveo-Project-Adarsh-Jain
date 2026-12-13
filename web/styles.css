@@ -716,6 +716,28 @@ body {
 .skill-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 .employer-fill { background: var(--copper); }
 
+/* Distinct Market Comparison Banners */
+.market-banner {
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.market-banner.texas-accent {
+  border-left-color: var(--copper);
+}
+
+.delta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 /* Data Table */
 .table-filter {
   background: var(--surface-2);

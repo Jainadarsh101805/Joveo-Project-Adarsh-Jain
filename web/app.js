@@ -23,6 +23,7 @@ const els = {
   pageTexas: document.getElementById("page-texas"),
   bangaloreMount: document.getElementById("bangalore-mount"),
   texasMount: document.getElementById("texas-mount"),
+  topbarContextPill: document.getElementById("topbar-context-pill"),
   statusDot: document.getElementById("status-dot"),
   requestForm: document.getElementById("request-form"),
   roleInput: document.getElementById("input-role"),
@@ -94,9 +95,19 @@ function switchPage(pageName) {
   Object.entries(pages).forEach(([key, el]) => {
     if (el) el.hidden = key !== pageName;
   });
-  document.querySelectorAll(".side-nav-btn[data-page]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.page === pageName);
+  document.querySelectorAll(".side-nav-btn[data-page], .navbar-links [data-page-jump]").forEach((btn) => {
+    const target = btn.dataset.page || btn.dataset.pageJump;
+    btn.classList.toggle("active", target === pageName);
   });
+  if (els.topbarContextPill) {
+    const labels = {
+      scout: "VIEW: SCOUT WORKSPACE",
+      benchmarks: "VIEW: BENCHMARKS & GRAPHS",
+      bangalore: "VIEW: BANGALORE (IN) · DATA ANALYST · INR",
+      texas: "VIEW: AUSTIN, TX (US) · SOFTWARE ENGINEER · USD",
+    };
+    els.topbarContextPill.textContent = labels[pageName] || "VIEW: SCOUT";
+  }
   els.appLayout.classList.remove("mobile-open");
 
   if (pageName === "bangalore") loadMarketPage("data_analyst_bangalore", els.bangaloreMount);
@@ -869,7 +880,35 @@ async function loadMarketPage(sampleName, mountEl) {
     const maxEmp = Math.max(...topEmployers.map((e) => e.count || 1), 1);
     const postings = Object.values(stats.posting_lookup || {}).slice(0, 25);
 
+    const isTexas = sampleName === "engineer_texas";
+    const diffBanner = isTexas
+      ? `
+        <div class="market-banner texas-accent">
+          <div class="eyebrow">AUSTIN, TX VS BANGALORE · KEY DIFFERENCES</div>
+          <strong>Ambiguous request ("Engineer, Texas") paused at Round 1 and resumed on the same thread.</strong>
+          <div class="delta-pills">
+            <span class="pill pill-copper">+894 more Adzuna matches (1,091 vs 197)</span>
+            <span class="pill pill-amber">44 predicted salaries excluded</span>
+            <span class="pill pill-neutral">USD 188,000 median (n=5)</span>
+            <span class="pill pill-neutral">Top: C++, Java, Python</span>
+          </div>
+        </div>
+      `
+      : `
+        <div class="market-banner">
+          <div class="eyebrow">BANGALORE VS AUSTIN, TX · KEY DIFFERENCES</div>
+          <strong>Clear request ("Data Analyst, Bangalore") skipped the clarify pause and went straight through.</strong>
+          <div class="delta-pills">
+            <span class="pill pill-emerald">+38 more employers (64 vs 26)</span>
+            <span class="pill pill-emerald">0 predicted salaries excluded</span>
+            <span class="pill pill-neutral">INR 1,450,000 median (n=7)</span>
+            <span class="pill pill-neutral">Top: ETL, SQL, Spark</span>
+          </div>
+        </div>
+      `;
+
     mountEl.innerHTML = `
+      ${diffBanner}
       <div class="card spotlight-card">
         <div class="brief-hero-top">
           <div>

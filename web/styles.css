@@ -166,7 +166,7 @@ body {
   gap: 10px;
 }
 
-.mobile-only { display: none; }
+.mobile-only { display: none !important; }
 
 @media (max-width: 860px) {
   .sidebar {
@@ -177,7 +177,7 @@ body {
   .app-layout.mobile-open .sidebar {
     transform: translateX(0);
   }
-  .mobile-only { display: inline-flex; }
+  .mobile-only { display: inline-flex !important; }
 }
 
 /* Top Navigation Bar */

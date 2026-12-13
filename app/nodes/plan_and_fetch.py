@@ -6,6 +6,7 @@ import json
 from typing import Any, Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langgraph.types import interrupt
 
 from app.config import get_settings
 from app.llm import get_resilient_llm, get_structured_llm
@@ -42,6 +43,41 @@ def plan_search(state: AgentState) -> dict[str, Any]:
         "run_log": [
             f"plan_search: titles={plan_dict['titles']}, where='{plan_dict['location']}', "
             f"country='{plan_dict['country']}', days={plan_dict['days']}"
+        ],
+    }
+
+
+def approve_plan(state: AgentState) -> dict[str, Any]:
+    """Second human-in-the-loop pause: let the user approve or edit search_plan.
+
+    Contains ONLY interrupt() before processing edits so resuming never duplicates work.
+    """
+    plan = dict(state.get("search_plan") or {})
+    if state.get("auto_approve_plan", True):
+        return {
+            "plan_approved": True,
+            "run_log": ["approve_plan: auto-approved search plan"],
+        }
+
+    edited = interrupt({"type": "approve_plan", "search_plan": plan})
+
+    if isinstance(edited, dict):
+        if isinstance(edited.get("titles"), list) and edited["titles"]:
+            plan["titles"] = [str(t).strip() for t in edited["titles"] if str(t).strip()]
+        if edited.get("location") is not None:
+            plan["location"] = str(edited["location"]).strip()
+        if edited.get("days") is not None:
+            plan["days"] = max(1, min(90, int(edited["days"])))
+        if edited.get("target_count") is not None:
+            plan["target_count"] = max(1, min(300, int(edited["target_count"])))
+
+    validated = SearchPlan.model_validate(plan).model_dump()
+    return {
+        "search_plan": validated,
+        "plan_approved": True,
+        "run_log": [
+            f"approve_plan: user approved titles={validated['titles']}, "
+            f"days={validated['days']}, target={validated['target_count']}"
         ],
     }
 

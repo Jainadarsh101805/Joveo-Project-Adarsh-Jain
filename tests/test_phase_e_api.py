@@ -155,7 +155,10 @@ def test_api_sse_pause_resume_and_export(monkeypatch) -> None:
     )
 
     client = TestClient(app)
-    r1 = client.post("/api/runs", json={"role": "Engineer", "location": "Texas"})
+    r1 = client.post(
+        "/api/runs",
+        json={"role": "Engineer", "location": "Texas", "auto_approve_plan": True},
+    )
     assert r1.status_code == 200
     events1 = _parse_sse(r1.text)
     ev_names1 = [name for name, _ in events1]

@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from app.export import brief_to_json, brief_to_markdown
 from app.graph import build_graph
 from app.schemas import Brief
+from app.store import SqliteStore
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -26,9 +27,10 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Shared checkpointer and compiled graph so paused runs resume on the same thread_id
+# Shared checkpointer and SQLite Store so paused runs and preferences persist
 _CHECKPOINTER = MemorySaver()
-_GRAPH = build_graph(checkpointer=_CHECKPOINTER)
+_STORE = SqliteStore()
+_GRAPH = build_graph(checkpointer=_CHECKPOINTER, store=_STORE)
 
 
 class StartRunRequest(BaseModel):
@@ -39,6 +41,8 @@ class StartRunRequest(BaseModel):
     seniority: str | None = None
     work_mode: str | None = None
     currency: str | None = None
+    user_id: str = "default"
+    auto_approve_plan: bool = False
 
 
 class ResumeRunRequest(BaseModel):
@@ -132,7 +136,14 @@ def start_run(body: StartRunRequest) -> StreamingResponse:
         "currency": body.currency.strip().upper() if body.currency else None,
     }
     return StreamingResponse(
-        _stream_graph({"request": req_dict}, thread_id),
+        _stream_graph(
+            {
+                "request": req_dict,
+                "user_id": body.user_id.strip() or "default",
+                "auto_approve_plan": body.auto_approve_plan,
+            },
+            thread_id,
+        ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

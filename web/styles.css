@@ -370,6 +370,34 @@ body {
   font-size: 0.95rem;
 }
 
+.plan-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+
+.plan-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.plan-num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-num-field input {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  width: 160px;
+}
+
 /* Brief & Proof */
 .brief-layout {
   display: flex;

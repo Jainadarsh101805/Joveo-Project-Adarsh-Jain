@@ -19,6 +19,8 @@ class AgentState(TypedDict, total=False):
     """
 
     request: dict[str, Any]
+    user_id: str
+    auto_approve_plan: bool
     needs_clarification: bool
     questions: list[dict[str, Any]]
     answers: list[dict[str, Any]]

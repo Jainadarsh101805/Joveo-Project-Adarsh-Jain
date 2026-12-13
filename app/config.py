@@ -57,6 +57,9 @@ class Settings:
     adzuna_cache_dir: Path = field(
         default_factory=lambda: Path(os.getenv("ADZUNA_CACHE_DIR", ".cache/adzuna"))
     )
+    preferences_db_path: Path = field(
+        default_factory=lambda: Path(os.getenv("PREFERENCES_DB_PATH", ".cache/preferences.sqlite"))
+    )
     adzuna_cache_ttl_seconds: int = 6 * 3600  # 6 hours
 
     # Graph / agent limits

@@ -6,6 +6,7 @@ const state = {
   stats: null,
   brief: null,
   selectedChoices: new Set(),
+  planDraft: null,
 };
 
 const els = {
@@ -17,6 +18,7 @@ const els = {
   seniorityInput: document.getElementById("input-seniority"),
   modeInput: document.getElementById("input-mode"),
   currencyInput: document.getElementById("input-currency"),
+  autoApproveInput: document.getElementById("input-auto-approve"),
   recorderScreen: document.getElementById("screen-recorder"),
   runStatusPill: document.getElementById("run-status-pill"),
   logStrip: document.getElementById("log-strip"),
@@ -24,6 +26,13 @@ const els = {
   clarifyQuestions: document.getElementById("clarify-questions"),
   clarifyForm: document.getElementById("clarify-form"),
   clarifyInput: document.getElementById("clarify-input"),
+  planScreen: document.getElementById("screen-plan-approval"),
+  planTitleChips: document.getElementById("plan-title-chips"),
+  planNewTitle: document.getElementById("plan-new-title"),
+  planAddTitle: document.getElementById("plan-add-title"),
+  planDays: document.getElementById("plan-days"),
+  planTarget: document.getElementById("plan-target"),
+  planApproveBtn: document.getElementById("plan-approve-btn"),
   errorScreen: document.getElementById("screen-error"),
   errorMessage: document.getElementById("error-message"),
   briefScreen: document.getElementById("screen-brief"),
@@ -77,6 +86,7 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
 function resetRecorder() {
   els.recorderScreen.hidden = false;
   els.clarifyScreen.hidden = true;
+  els.planScreen.hidden = true;
   els.errorScreen.hidden = true;
   els.briefScreen.hidden = true;
   els.evidenceDrawer.hidden = true;
@@ -152,9 +162,16 @@ function handleSSEEvent(event, data) {
     markNode(data.node, data.run_log || []);
   } else if (event === "interrupt") {
     state.threadId = data.thread_id;
-    setRunning(false, "PAUSED · CLARIFY");
-    markNode("ask_user", ["Paused for human clarification"]);
-    renderClarify(data.payload || {});
+    const payload = data.payload || {};
+    if (payload.type === "approve_plan") {
+      setRunning(false, "PAUSED · PLAN");
+      markNode("approve_plan", ["Paused for search plan approval"]);
+      renderPlanApproval(payload.search_plan || {});
+    } else {
+      setRunning(false, "PAUSED · CLARIFY");
+      markNode("ask_user", ["Paused for human clarification"]);
+      renderClarify(payload);
+    }
   } else if (event === "complete") {
     state.threadId = data.thread_id;
     state.stats = data.stats || {};
@@ -183,7 +200,64 @@ els.requestForm.addEventListener("submit", async (e) => {
       seniority: els.seniorityInput.value || null,
       work_mode: els.modeInput.value || null,
       currency: els.currencyInput.value || null,
+      auto_approve_plan: els.autoApproveInput ? els.autoApproveInput.checked : false,
     });
+  } catch (err) {
+    setRunning(false, "ERROR");
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = err.message;
+  }
+});
+
+// Plan Approval Screen
+function renderPlanTitleChips() {
+  els.planTitleChips.innerHTML = "";
+  (state.planDraft.titles || []).forEach((title, idx) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip selected";
+    chip.textContent = `${title} ×`;
+    chip.addEventListener("click", () => {
+      if (state.planDraft.titles.length <= 1) return;
+      state.planDraft.titles.splice(idx, 1);
+      renderPlanTitleChips();
+    });
+    els.planTitleChips.appendChild(chip);
+  });
+}
+
+function renderPlanApproval(plan) {
+  state.planDraft = {
+    titles: [...(plan.titles || [])],
+    location: plan.location || "",
+    days: plan.days || 30,
+    target_count: plan.target_count || 50,
+  };
+  els.planDays.value = String(state.planDraft.days);
+  els.planTarget.value = String(state.planDraft.target_count);
+  els.planNewTitle.value = "";
+  renderPlanTitleChips();
+  els.planScreen.hidden = false;
+}
+
+els.planAddTitle.addEventListener("click", () => {
+  const val = els.planNewTitle.value.trim();
+  if (!val || !state.planDraft) return;
+  if (!state.planDraft.titles.includes(val)) {
+    state.planDraft.titles.push(val);
+    renderPlanTitleChips();
+  }
+  els.planNewTitle.value = "";
+});
+
+els.planApproveBtn.addEventListener("click", async () => {
+  if (!state.threadId || !state.planDraft) return;
+  state.planDraft.days = Number(els.planDays.value) || 30;
+  state.planDraft.target_count = Number(els.planTarget.value) || 50;
+  els.planScreen.hidden = true;
+  setRunning(true, "FETCHING");
+  try {
+    await streamSSE(`/api/runs/${state.threadId}/resume`, { answer: state.planDraft });
   } catch (err) {
     setRunning(false, "ERROR");
     els.errorScreen.hidden = false;
@@ -240,6 +314,62 @@ els.clarifyForm.addEventListener("submit", async (e) => {
   setRunning(true, "RESUMING");
   try {
     await streamSSE(`/api/runs/${state.threadId}/resume`, { answer });
+  } catch (err) {
+    setRunning(false, "ERROR");
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = err.message;
+  }
+});
+
+// Plan Approval Screen
+function renderPlanTitleChips() {
+  els.planTitleChips.innerHTML = "";
+  (state.planDraft.titles || []).forEach((title, idx) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip selected";
+    chip.textContent = `${title} ×`;
+    chip.addEventListener("click", () => {
+      if (state.planDraft.titles.length <= 1) return;
+      state.planDraft.titles.splice(idx, 1);
+      renderPlanTitleChips();
+    });
+    els.planTitleChips.appendChild(chip);
+  });
+}
+
+function renderPlanApproval(plan) {
+  state.planDraft = {
+    titles: [...(plan.titles || [])],
+    location: plan.location || "",
+    days: plan.days || 30,
+    target_count: plan.target_count || 50,
+  };
+  els.planDays.value = String(state.planDraft.days);
+  els.planTarget.value = String(state.planDraft.target_count);
+  els.planNewTitle.value = "";
+  renderPlanTitleChips();
+  els.planScreen.hidden = false;
+}
+
+els.planAddTitle.addEventListener("click", () => {
+  const val = els.planNewTitle.value.trim();
+  if (!val || !state.planDraft) return;
+  if (!state.planDraft.titles.includes(val)) {
+    state.planDraft.titles.push(val);
+    renderPlanTitleChips();
+  }
+  els.planNewTitle.value = "";
+});
+
+els.planApproveBtn.addEventListener("click", async () => {
+  if (!state.threadId || !state.planDraft) return;
+  state.planDraft.days = Number(els.planDays.value) || 30;
+  state.planDraft.target_count = Number(els.planTarget.value) || 50;
+  els.planScreen.hidden = true;
+  setRunning(true, "FETCHING");
+  try {
+    await streamSSE(`/api/runs/${state.threadId}/resume`, { answer: state.planDraft });
   } catch (err) {
     setRunning(false, "ERROR");
     els.errorScreen.hidden = false;

@@ -61,6 +61,10 @@
           </div>
           <div class="launch-group">
             <label class="currency-wrap">
+              <input id="input-auto-approve" type="checkbox" />
+              <span>Skip plan approval</span>
+            </label>
+            <label class="currency-wrap">
               <span>Currency</span>
               <select id="input-currency" name="currency">
                 <option value="">Auto</option>
@@ -96,6 +100,8 @@
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="plan_search">plan_search</div>
         <span class="graph-arrow">→</span>
+        <div class="graph-node graph-branch" data-node="approve_plan">approve_plan ⏸</div>
+        <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="fetch_agent">fetch_agent</div>
         <span class="graph-arrow">↔</span>
         <div class="graph-node" data-node="tools">tools (Adzuna)</div>
@@ -126,6 +132,34 @@
         <input id="clarify-input" type="text" placeholder="e.g., Software Engineer in Austin, Texas" required />
         <button type="submit" class="btn btn-primary btn-magnetic">Resume Scout</button>
       </form>
+    </section>
+
+    <!-- 3B. PLAN APPROVAL SCREEN -->
+    <section class="card spotlight-card plan-card" id="screen-plan-approval" hidden>
+      <div class="eyebrow">03B · SEARCH PLAN APPROVAL</div>
+      <h2 class="section-title">Review &amp; Edit Search Plan</h2>
+      <p class="muted">Adjust title variants, lookback window, or target count before querying Adzuna.</p>
+      <div class="plan-editor">
+        <div class="plan-field">
+          <span class="kpi-label">TITLE VARIANTS</span>
+          <div id="plan-title-chips" class="clarify-chips"></div>
+          <div class="clarify-form">
+            <input id="plan-new-title" type="text" placeholder="Add a title variant..." />
+            <button id="plan-add-title" type="button" class="btn btn-ghost">Add Title</button>
+          </div>
+        </div>
+        <div class="plan-metrics-row">
+          <label class="plan-num-field">
+            <span class="kpi-label">LOOKBACK DAYS (1–90)</span>
+            <input id="plan-days" type="number" min="1" max="90" value="30" />
+          </label>
+          <label class="plan-num-field">
+            <span class="kpi-label">TARGET POSTINGS (10–300)</span>
+            <input id="plan-target" type="number" min="10" max="300" value="50" />
+          </label>
+        </div>
+      </div>
+      <button id="plan-approve-btn" type="button" class="btn btn-primary btn-magnetic">Approve &amp; Fetch Jobs</button>
     </section>
 
     <!-- ERROR BANNER -->

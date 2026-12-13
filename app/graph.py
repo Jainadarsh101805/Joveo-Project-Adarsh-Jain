@@ -14,8 +14,15 @@ from app.nodes.brief_nodes import insufficient_brief, verify_numbers, write_brie
 from app.nodes.clarify import ask_user, check_clarity, route_clarity
 from app.nodes.clean_and_broaden import broaden, clean_dedupe
 from app.nodes.intake import intake
-from app.nodes.plan_and_fetch import execute_tools, fetch_agent, plan_search, route_fetch
+from app.nodes.plan_and_fetch import (
+    approve_plan,
+    execute_tools,
+    fetch_agent,
+    plan_search,
+    route_fetch,
+)
 from app.state import AgentState
+from app.store import SqliteStore
 
 
 def route_after_clean_or_fanout(state: AgentState) -> str | list[Send]:
@@ -46,7 +53,7 @@ def route_after_clean_or_fanout(state: AgentState) -> str | list[Send]:
     ]
 
 
-def build_graph(checkpointer: Any | None = None):
+def build_graph(checkpointer: Any | None = None, store: Any | None = None):
     """Build and compile the Talent Market Scout StateGraph."""
     builder = StateGraph(AgentState)
 
@@ -54,6 +61,7 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_node("check_clarity", check_clarity)
     builder.add_node("ask_user", ask_user)
     builder.add_node("plan_search", plan_search)
+    builder.add_node("approve_plan", approve_plan)
     builder.add_node("fetch_agent", fetch_agent)
     builder.add_node("tools", execute_tools)
     builder.add_node("clean_dedupe", clean_dedupe)
@@ -75,7 +83,8 @@ def build_graph(checkpointer: Any | None = None):
         },
     )
     builder.add_edge("ask_user", "check_clarity")
-    builder.add_edge("plan_search", "fetch_agent")
+    builder.add_edge("plan_search", "approve_plan")
+    builder.add_edge("approve_plan", "fetch_agent")
     builder.add_conditional_edges(
         "fetch_agent",
         route_fetch,
@@ -97,4 +106,7 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_edge("write_brief", "verify_numbers")
     builder.add_edge("verify_numbers", END)
 
-    return builder.compile(checkpointer=checkpointer or MemorySaver())
+    return builder.compile(
+        checkpointer=checkpointer or MemorySaver(),
+        store=store or SqliteStore(),
+    )

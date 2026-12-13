@@ -4,12 +4,12 @@
 **Hiring Outlook:** `Competitive` — 26 distinct employers across 1091 matching postings competing for similar talent (demand-side estimate).
 
 ## Summary
-The Software Engineer market in Austin, Texas shows strong demand with 1091 total matching postings across 26 distinct employers, sourced via the Adzuna Jobs API. Compensation data indicates a median salary of 188,000 USD among disclosed listings.
+Data from the Adzuna Jobs API indicates 1,091 total matching opportunities for Software Engineer in Austin, Texas, backed by 26 distinct employers. Among the analyzed sample of 49 records, demand is led by companies like Elastic and Oracle Corporation with a competitive hiring outlook.
 
 ## Key Insights
-- **[High confidence | n=49]** There are 1091 total matching postings and 26 distinct employers competing for talent in this market according to the Adzuna Jobs API.
-- **[Low confidence | n=5]** Out of 49 total postings, 5 have disclosed salaries with a median of 188,000 USD.
-- **[High confidence | n=16]** Top skills include C++ with 5 mentions and Java with 4 mentions out of 49 analyzed postings.
+- **[High confidence | n=49]** There are 1,091 matching postings across 26 distinct employers competing for talent in this market based on Adzuna Jobs API data.
+- **[Low confidence | n=5]** Disclosed salary data from the Adzuna Jobs API shows a median annual salary of 188,000 USD, with 5 postings disclosing compensation.
+- **[Medium confidence | n=16]** The top requested technical skills across the analyzed postings include C++, Java, and Python.
 
 ## Recommendations
 - **Suggested Title:** Software Engineer

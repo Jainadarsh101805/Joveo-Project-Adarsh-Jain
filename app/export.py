@@ -17,9 +17,12 @@ def brief_to_json(brief: Brief, stats: dict[str, Any] | None = None) -> str:
             "cleaned_count": stats.get("cleaned_count", 0),
             "distinct_employers": stats.get("distinct_employers", 0),
             "skills_visible_count": stats.get("skills_visible_count", 0),
+            "stale_over_30d_count": stats.get("stale_over_30d_count", 0),
+            "all_posting_ids": stats.get("all_posting_ids", []),
             "salary": stats.get("salary"),
             "top_skills": stats.get("top_skills", []),
             "top_employers": stats.get("top_employers", []),
+            "posting_lookup": stats.get("posting_lookup", {}),
         }
     return json.dumps(payload, indent=2, ensure_ascii=False)
 

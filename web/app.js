@@ -88,27 +88,31 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
 });
 
 // Sample Buttons in Navbar (Instant Showcase)
-document.querySelectorAll(".nav-sample-btn").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const sampleName = btn.dataset.sample;
-    if (!sampleName) return;
-    try {
-      const res = await fetch(`/api/samples/${sampleName}`);
-      if (!res.ok) throw new Error("Could not load sample.");
-      const data = await res.json();
-      state.threadId = null;
-      state.brief = data.brief;
-      state.stats = data.stats || {};
-      els.clarifyScreen.hidden = true;
-      els.planScreen.hidden = true;
-      els.errorScreen.hidden = true;
-      setRunning(false, `SAMPLE · ${sampleName.toUpperCase()}`);
-      renderBrief();
+async function loadSampleIntoDashboard(sampleName, scrollToBrief = false) {
+  try {
+    const res = await fetch(`/api/samples/${sampleName}`);
+    if (!res.ok) throw new Error("Could not load sample.");
+    const data = await res.json();
+    state.threadId = null;
+    state.brief = data.brief;
+    state.stats = data.stats || {};
+    els.clarifyScreen.hidden = true;
+    els.planScreen.hidden = true;
+    els.errorScreen.hidden = true;
+    setRunning(false, `SAMPLE · ${sampleName.toUpperCase()}`);
+    renderBrief();
+    if (scrollToBrief) {
       els.briefScreen.scrollIntoView({ behavior: "smooth" });
-    } catch (err) {
-      els.errorScreen.hidden = false;
-      els.errorMessage.textContent = err.message;
     }
+  } catch (err) {
+    els.errorScreen.hidden = false;
+    els.errorMessage.textContent = err.message;
+  }
+}
+
+document.querySelectorAll(".nav-sample-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.sample) loadSampleIntoDashboard(btn.dataset.sample, true);
   });
 });
 
@@ -770,6 +774,7 @@ async function loadMarketComparison() {
 }
 
 loadMarketComparison();
+loadSampleIntoDashboard("data_analyst_bangalore", false);
 
 // Cursor Effects
 if (effectsEnabled) {

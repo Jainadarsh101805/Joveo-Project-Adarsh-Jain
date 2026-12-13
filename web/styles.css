@@ -196,6 +196,50 @@ body {
   color: var(--muted);
 }
 
+/* Visual Illustration Trio */
+.visual-trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.visual-card { padding: 18px; }
+.visual-title { margin: 0 0 6px; font-size: 1.02rem; font-weight: 600; }
+.card-illus {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(244, 240, 232, 0.02);
+}
+
+.visual-card code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.compare-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.82rem;
+}
+
+.compare-chart-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.comparison-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .card {
   position: relative;
   background: var(--surface);

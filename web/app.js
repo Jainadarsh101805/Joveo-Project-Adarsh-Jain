@@ -692,6 +692,85 @@ function renderPostingsTable(query) {
 
 els.tableFilter.addEventListener("input", (e) => renderPostingsTable(e.target.value));
 
+// Load Bangalore vs Austin, TX Comparison Graph & Table on Home Page
+async function loadMarketComparison() {
+  const svg = document.getElementById("comparison-bar-svg");
+  const tbody = document.getElementById("comparison-table-body");
+  if (!svg || !tbody) return;
+
+  try {
+    const [resIn, resUs] = await Promise.all([
+      fetch("/api/samples/data_analyst_bangalore"),
+      fetch("/api/samples/engineer_texas"),
+    ]);
+    if (!resIn.ok || !resUs.ok) return;
+    const inData = await resIn.json();
+    const usData = await resUs.json();
+
+    const sIn = inData.stats || {};
+    const sUs = usData.stats || {};
+    const bIn = inData.brief || {};
+    const bUs = usData.brief || {};
+
+    // Grouped Bar Chart (normalized to each metric's max for clean visual scale)
+    const groups = [
+      { label: "Matches", v1: sIn.total_matching_count || 0, v2: sUs.total_matching_count || 0 },
+      { label: "Cleaned", v1: sIn.cleaned_count || 0, v2: sUs.cleaned_count || 0 },
+      { label: "Employers", v1: sIn.distinct_employers || 0, v2: sUs.distinct_employers || 0 },
+      { label: "Skills Vis.", v1: sIn.skills_visible_count || 0, v2: sUs.skills_visible_count || 0 },
+      { label: "Disclosed Pay", v1: (sIn.salary && sIn.salary.disclosed_count) || 0, v2: (sUs.salary && sUs.salary.disclosed_count) || 0 },
+    ];
+
+    const maxChartHeight = 135;
+    const baseY = 175;
+    let svgHtml = `<line x1="20" y1="${baseY}" x2="500" y2="${baseY}" stroke="var(--border)" stroke-width="1.5" />`;
+
+    groups.forEach((g, idx) => {
+      const gx = 36 + idx * 95;
+      const localMax = Math.max(g.v1, g.v2, 1);
+      const h1 = Math.max(6, Math.round((g.v1 / localMax) * maxChartHeight));
+      const h2 = Math.max(6, Math.round((g.v2 / localMax) * maxChartHeight));
+
+      svgHtml += `
+        <rect x="${gx}" y="${baseY - h1}" width="24" height="${h1}" rx="4" fill="var(--accent)" />
+        <text x="${gx + 12}" y="${baseY - h1 - 5}" text-anchor="middle" fill="var(--accent)" font-size="9" font-family="var(--font-mono)">${g.v1}</text>
+        <rect x="${gx + 28}" y="${baseY - h2}" width="24" height="${h2}" rx="4" fill="var(--copper)" />
+        <text x="${gx + 40}" y="${baseY - h2 - 5}" text-anchor="middle" fill="var(--copper)" font-size="9" font-family="var(--font-mono)">${g.v2}</text>
+        <text x="${gx + 26}" y="${baseY + 18}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">${g.label}</text>
+      `;
+    });
+    svg.innerHTML = svgHtml;
+
+    // Side-by-side differences table
+    const salIn = sIn.salary || {};
+    const salUs = sUs.salary || {};
+    const topIn = (sIn.top_skills || []).slice(0, 3).map((s) => s.name).join(", ");
+    const topUs = (sUs.top_skills || []).slice(0, 3).map((s) => s.name).join(", ");
+
+    const rows = [
+      ["Clarify Pause", "Skipped (clear role & city)", "Paused Round 1 -> Austin, TX"],
+      ["Total Adzuna Matches", String(sIn.total_matching_count ?? 0), String(sUs.total_matching_count ?? 0)],
+      ["Cleaned / Employers", `${sIn.cleaned_count ?? 0} / ${sIn.distinct_employers ?? 0}`, `${sUs.cleaned_count ?? 0} / ${sUs.distinct_employers ?? 0}`],
+      ["Median Annual Pay", salIn.median ? `INR ${Math.round(salIn.median).toLocaleString()} (n=${salIn.disclosed_count})` : "Not enough data", salUs.median ? `USD ${Math.round(salUs.median).toLocaleString()} (n=${salUs.disclosed_count})` : "Not enough data"],
+      ["Predicted Excluded", String(salIn.predicted_excluded_count ?? 0), String(salUs.predicted_excluded_count ?? 0)],
+      ["Top 3 Skills", topIn || "—", topUs || "—"],
+      ["Hiring Outlook", bIn.outlook || "—", bUs.outlook || "—"],
+    ];
+
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <td><strong>${escapeHtml(r[0])}</strong></td>
+        <td>${escapeHtml(r[1])}</td>
+        <td>${escapeHtml(r[2])}</td>
+      </tr>
+    `).join("");
+  } catch {
+    // Comparison is non-blocking if samples are absent
+  }
+}
+
+loadMarketComparison();
+
 // Cursor Effects
 if (effectsEnabled) {
   window.addEventListener("mousemove", (e) => {

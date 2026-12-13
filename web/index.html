@@ -25,6 +25,7 @@
     <nav class="navbar-links" aria-label="Primary navigation">
       <a href="#screen-request" class="nav-link">Scout</a>
       <a href="#screen-architecture" class="nav-link">LangGraph</a>
+      <a href="#screen-comparison" class="nav-link">Compare Markets</a>
       <a href="#screen-brief" class="nav-link">Analytics</a>
       <button type="button" class="nav-link nav-sample-btn" data-sample="data_analyst_bangalore">Sample: Bangalore</button>
       <button type="button" class="nav-link nav-sample-btn" data-sample="engineer_texas">Sample: Texas</button>
@@ -53,6 +54,59 @@
         <div class="mini-stat"><span class="mini-k">HITL PAUSES</span><strong>2 Interrupts</strong></div>
         <div class="mini-stat"><span class="mini-k">MEMORY</span><strong>SQLite Store</strong></div>
       </div>
+    </section>
+
+    <!-- Visual Architecture & Difference Strip (Illustrations + Key Differences) -->
+    <section class="visual-trio" aria-label="How Talent Market Scout works">
+      <article class="card spotlight-card visual-card">
+        <svg class="card-illus" viewBox="0 0 220 90" aria-hidden="true">
+          <rect x="10" y="14" width="66" height="62" rx="10" fill="var(--surface-2)" stroke="var(--border)" />
+          <circle cx="43" cy="36" r="11" fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="1.5" />
+          <text x="43" y="40" text-anchor="middle" fill="var(--copper)" font-size="10" font-family="var(--font-mono)">LLM</text>
+          <text x="43" y="62" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="var(--font-mono)">WORDS ONLY</text>
+          <path d="M 84 45 L 132 45" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="140" y="14" width="70" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="175" y="39" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" font-family="var(--font-mono)">PYTHON</text>
+          <text x="175" y="58" text-anchor="middle" fill="var(--ink)" font-size="8" font-family="var(--font-mono)">100% MATH</text>
+        </svg>
+        <div class="eyebrow">ZERO HALLUCINATED STATS</div>
+        <h3 class="visual-title">Code Calculates, LLM Explains</h3>
+        <p class="muted">Medians, P25/P75, skill denominators, and confidence tags are computed in Python and verified by <code>verify_numbers</code>.</p>
+      </article>
+
+      <article class="card spotlight-card visual-card">
+        <svg class="card-illus" viewBox="0 0 220 90" aria-hidden="true">
+          <circle cx="34" cy="45" r="16" fill="var(--surface-2)" stroke="var(--muted)" stroke-width="1.5" />
+          <text x="34" y="49" text-anchor="middle" fill="var(--ink)" font-size="9" font-family="var(--font-mono)">Q?</text>
+          <line x1="54" y1="45" x2="88" y2="45" stroke="var(--amber)" stroke-width="2" />
+          <rect x="90" y="23" width="42" height="44" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />
+          <text x="111" y="49" text-anchor="middle" fill="var(--amber)" font-size="13" font-family="var(--font-mono)">⏸</text>
+          <line x1="134" y1="45" x2="168" y2="45" stroke="var(--accent)" stroke-width="2" />
+          <circle cx="186" cy="45" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="186" y="49" text-anchor="middle" fill="var(--accent)" font-size="10" font-family="var(--font-mono)">GO</text>
+        </svg>
+        <div class="eyebrow">HUMAN-IN-THE-LOOP</div>
+        <h3 class="visual-title">True Graph Pause &amp; Resume</h3>
+        <p class="muted">Ambiguous roles pause cleanly at <code>interrupt()</code> on <code>MemorySaver</code> and resume on the exact same <code>thread_id</code>.</p>
+      </article>
+
+      <article class="card spotlight-card visual-card">
+        <svg class="card-illus" viewBox="0 0 220 90" aria-hidden="true">
+          <rect x="14" y="16" width="54" height="58" rx="8" fill="var(--surface-2)" stroke="var(--accent)" />
+          <text x="41" y="43" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="700" font-family="var(--font-mono)">80</text>
+          <text x="41" y="60" text-anchor="middle" fill="var(--muted)" font-size="7.5" font-family="var(--font-mono)">POSTINGS</text>
+          <path d="M 74 45 L 112 26 M 74 45 L 112 45 M 74 45 L 112 64" stroke="var(--accent)" stroke-width="1.5" />
+          <rect x="116" y="16" width="90" height="16" rx="4" fill="var(--surface-2)" stroke="var(--border)" />
+          <rect x="116" y="37" width="90" height="16" rx="4" fill="var(--surface-2)" stroke="var(--border)" />
+          <rect x="116" y="58" width="90" height="16" rx="4" fill="var(--surface-2)" stroke="var(--border)" />
+          <text x="161" y="27" text-anchor="middle" fill="var(--ink)" font-size="7.5" font-family="var(--font-mono)">#5969568911 · Eurofins</text>
+          <text x="161" y="48" text-anchor="middle" fill="var(--ink)" font-size="7.5" font-family="var(--font-mono)">#5983734064 · Smiths</text>
+          <text x="161" y="69" text-anchor="middle" fill="var(--ink)" font-size="7.5" font-family="var(--font-mono)">#5989783492 · Ascendion</text>
+        </svg>
+        <div class="eyebrow">TRACEABLE EVIDENCE</div>
+        <h3 class="visual-title">Show Me The Proof</h3>
+        <p class="muted">Every KPI, skill bar, and insight carries its exact Adzuna <code>posting_ids</code> so you can audit every claim.</p>
+      </article>
     </section>
 
     <!-- 1. REQUEST SCREEN -->
@@ -257,6 +311,41 @@
     <section class="card error-card" id="screen-error" hidden role="alert">
       <div class="eyebrow">SYSTEM ALERT</div>
       <p id="error-message"></p>
+    </section>
+
+    <!-- MARKET COMPARISON GRAPH & TABLE (BANGALORE VS TEXAS) -->
+    <section class="card spotlight-card" id="screen-comparison">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">MARKET COMPARISON · REAL ADZUNA SAMPLES</div>
+          <h2 class="section-title">India (Bangalore · Data Analyst) vs US (Austin, TX · Software Engineer)</h2>
+        </div>
+        <div class="compare-legend">
+          <span class="legend-row"><span class="legend-swatch" style="background:var(--accent)"></span>Bangalore (IN)</span>
+          <span class="legend-row"><span class="legend-swatch" style="background:var(--copper)"></span>Austin, TX (US)</span>
+        </div>
+      </div>
+
+      <div class="brief-columns">
+        <div class="compare-chart-box">
+          <div class="eyebrow">GROUPED METRIC COMPARISON (BAR GRAPH)</div>
+          <svg id="comparison-bar-svg" class="comparison-svg" viewBox="0 0 520 220" role="img" aria-label="Grouped comparison bar chart"></svg>
+        </div>
+
+        <div class="table-wrap">
+          <div class="eyebrow">SIDE-BY-SIDE DIFFERENCES TABLE</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Bangalore (Data Analyst)</th>
+                <th>Austin, TX (Software Eng)</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- 4. BRIEF & ANALYTICS SCREEN ("SHOW ME THE PROOF") -->

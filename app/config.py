@@ -64,7 +64,7 @@ class Settings:
     max_clarification_questions: int = 3
     max_broaden_retries: int = 2
     min_postings_threshold: int = 10
-    max_tool_calls_per_run: int = 6
+    max_tool_calls_per_run: int = 12
     analysis_batch_size: int = 200
 
     # Compensation rules

@@ -1,4 +1,4 @@
-/* Talent Market Scout — SSE Client, Flight Recorder, Evidence Lens & Offer Slider */
+/* Talent Market Scout — SSE Client, Visual LangGraph, SVG Charts, Proof Vault & Offer Slider */
 
 const state = {
   threadId: null,
@@ -19,7 +19,6 @@ const els = {
   modeInput: document.getElementById("input-mode"),
   currencyInput: document.getElementById("input-currency"),
   autoApproveInput: document.getElementById("input-auto-approve"),
-  recorderScreen: document.getElementById("screen-recorder"),
   runStatusPill: document.getElementById("run-status-pill"),
   logStrip: document.getElementById("log-strip"),
   clarifyScreen: document.getElementById("screen-clarify"),
@@ -47,15 +46,21 @@ const els = {
   offerSlider: document.getElementById("offer-slider"),
   offerSliderValue: document.getElementById("offer-slider-value"),
   offerPercentileResult: document.getElementById("offer-percentile-result"),
+  donutCharts: document.getElementById("donut-charts"),
   skillsCoveragePill: document.getElementById("skills-coverage-pill"),
   skillsBars: document.getElementById("skills-bars"),
+  employersBars: document.getElementById("employers-bars"),
   insightsList: document.getElementById("insights-list"),
   recommendationsBox: document.getElementById("recommendations-box"),
   runNotesList: document.getElementById("run-notes-list"),
+  tableFilter: document.getElementById("table-filter"),
+  tableBody: document.getElementById("postings-table-body"),
   exportMd: document.getElementById("export-md"),
   exportJson: document.getElementById("export-json"),
   evidenceRing: document.getElementById("evidence-ring"),
   evidencePreview: document.getElementById("evidence-preview"),
+  proofLauncher: document.getElementById("proof-launcher"),
+  proofLauncherCount: document.getElementById("proof-launcher-count"),
   evidenceDrawer: document.getElementById("evidence-drawer"),
   drawerTitle: document.getElementById("drawer-title"),
   drawerBody: document.getElementById("drawer-body"),
@@ -66,7 +71,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
 const effectsEnabled = !reducedMotion && !coarsePointer;
 
-// Theme Toggle (Dark Obsidian <-> Light Export Paper)
+// Theme Toggle
 els.themeToggle.addEventListener("click", () => {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -82,27 +87,53 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
   });
 });
 
-// Flight Recorder Helpers
+// Sample Buttons in Navbar (Instant Showcase)
+document.querySelectorAll(".nav-sample-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const sampleName = btn.dataset.sample;
+    if (!sampleName) return;
+    try {
+      const res = await fetch(`/api/samples/${sampleName}`);
+      if (!res.ok) throw new Error("Could not load sample.");
+      const data = await res.json();
+      state.threadId = null;
+      state.brief = data.brief;
+      state.stats = data.stats || {};
+      els.clarifyScreen.hidden = true;
+      els.planScreen.hidden = true;
+      els.errorScreen.hidden = true;
+      setRunning(false, `SAMPLE · ${sampleName.toUpperCase()}`);
+      renderBrief();
+      els.briefScreen.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      els.errorScreen.hidden = false;
+      els.errorMessage.textContent = err.message;
+    }
+  });
+});
+
+// Flight Recorder Helpers (updates both SVG graph and node pills)
 function resetRecorder() {
-  els.recorderScreen.hidden = false;
   els.clarifyScreen.hidden = true;
   els.planScreen.hidden = true;
   els.errorScreen.hidden = true;
   els.briefScreen.hidden = true;
   els.evidenceDrawer.hidden = true;
+  els.logStrip.hidden = false;
   els.logStrip.innerHTML = "";
-  document.querySelectorAll(".graph-node").forEach((el) => {
+  document.querySelectorAll(".graph-node, .lg-node").forEach((el) => {
     el.classList.remove("active", "done");
   });
 }
 
 function markNode(nodeName, logLines = []) {
-  document.querySelectorAll(".graph-node.active").forEach((el) => {
+  document.querySelectorAll(".graph-node.active, .lg-node.active").forEach((el) => {
     el.classList.remove("active");
     el.classList.add("done");
   });
-  const target = document.querySelector(`.graph-node[data-node="${nodeName}"]`);
-  if (target) target.classList.add("active");
+  document.querySelectorAll(`[data-node="${nodeName}"]`).forEach((el) => {
+    el.classList.add("active");
+  });
 
   logLines.forEach((line) => {
     const div = document.createElement("div");
@@ -118,16 +149,14 @@ function setRunning(running, label) {
   els.runStatusPill.textContent = label;
 }
 
-// SSE Stream Reader over fetch()
+// SSE Stream Reader
 async function streamSSE(url, payload) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok || !res.body) {
-    throw new Error(`Server error (${res.status})`);
-  }
+  if (!res.ok || !res.body) throw new Error(`Server error (${res.status})`);
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -137,7 +166,6 @@ async function streamSSE(url, payload) {
     const { done, value } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
-
     const parts = buffer.split("\n\n");
     buffer = parts.pop() || "";
 
@@ -148,8 +176,7 @@ async function streamSSE(url, payload) {
         if (line.startsWith("event: ")) eventName = line.slice(7).trim();
         else if (line.startsWith("data: ")) dataStr += line.slice(6);
       }
-      if (!dataStr) continue;
-      handleSSEEvent(eventName, JSON.parse(dataStr));
+      if (dataStr) handleSSEEvent(eventName, JSON.parse(dataStr));
     }
   }
 }
@@ -176,7 +203,7 @@ function handleSSEEvent(event, data) {
     state.threadId = data.thread_id;
     state.stats = data.stats || {};
     state.brief = data.brief || {};
-    document.querySelectorAll(".graph-node.active").forEach((el) => {
+    document.querySelectorAll(".graph-node.active, .lg-node.active").forEach((el) => {
       el.classList.remove("active");
       el.classList.add("done");
     });
@@ -209,62 +236,6 @@ els.requestForm.addEventListener("submit", async (e) => {
   }
 });
 
-// Plan Approval Screen
-function renderPlanTitleChips() {
-  els.planTitleChips.innerHTML = "";
-  (state.planDraft.titles || []).forEach((title, idx) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip selected";
-    chip.textContent = `${title} ×`;
-    chip.addEventListener("click", () => {
-      if (state.planDraft.titles.length <= 1) return;
-      state.planDraft.titles.splice(idx, 1);
-      renderPlanTitleChips();
-    });
-    els.planTitleChips.appendChild(chip);
-  });
-}
-
-function renderPlanApproval(plan) {
-  state.planDraft = {
-    titles: [...(plan.titles || [])],
-    location: plan.location || "",
-    days: plan.days || 30,
-    target_count: plan.target_count || 50,
-  };
-  els.planDays.value = String(state.planDraft.days);
-  els.planTarget.value = String(state.planDraft.target_count);
-  els.planNewTitle.value = "";
-  renderPlanTitleChips();
-  els.planScreen.hidden = false;
-}
-
-els.planAddTitle.addEventListener("click", () => {
-  const val = els.planNewTitle.value.trim();
-  if (!val || !state.planDraft) return;
-  if (!state.planDraft.titles.includes(val)) {
-    state.planDraft.titles.push(val);
-    renderPlanTitleChips();
-  }
-  els.planNewTitle.value = "";
-});
-
-els.planApproveBtn.addEventListener("click", async () => {
-  if (!state.threadId || !state.planDraft) return;
-  state.planDraft.days = Number(els.planDays.value) || 30;
-  state.planDraft.target_count = Number(els.planTarget.value) || 50;
-  els.planScreen.hidden = true;
-  setRunning(true, "FETCHING");
-  try {
-    await streamSSE(`/api/runs/${state.threadId}/resume`, { answer: state.planDraft });
-  } catch (err) {
-    setRunning(false, "ERROR");
-    els.errorScreen.hidden = false;
-    els.errorMessage.textContent = err.message;
-  }
-});
-
 // Clarify Screen
 function renderClarify(payload) {
   els.clarifyScreen.hidden = false;
@@ -272,8 +243,7 @@ function renderClarify(payload) {
   state.selectedChoices.clear();
   els.clarifyInput.value = "";
 
-  const questions = payload.questions || [];
-  questions.forEach((q) => {
+  (payload.questions || []).forEach((q) => {
     const card = document.createElement("div");
     card.className = "clarify-q-card";
     const p = document.createElement("p");
@@ -377,16 +347,13 @@ els.planApproveBtn.addEventListener("click", async () => {
   }
 });
 
-// Evidence Lens ("Show me the proof")
+// Evidence Lens & Popup Proof Vault
 function getPostingsByIds(ids) {
   const lookup = (state.stats && state.stats.posting_lookup) || {};
   return (ids || []).map((id) => lookup[id]).filter(Boolean);
 }
 
 function attachEvidenceTrigger(el, title, postingIds) {
-  el.dataset.proofTitle = title;
-  el.dataset.proofCount = String((postingIds || []).length);
-
   const showPreview = (x, y) => {
     const posts = getPostingsByIds(postingIds).slice(0, 3);
     if (!posts.length) return;
@@ -417,9 +384,7 @@ function attachEvidenceTrigger(el, title, postingIds) {
     const rect = el.getBoundingClientRect();
     showPreview(rect.left, rect.bottom);
   });
-  el.addEventListener("blur", () => {
-    els.evidencePreview.hidden = true;
-  });
+  el.addEventListener("blur", () => { els.evidencePreview.hidden = true; });
   el.addEventListener("click", () => openProofDrawer(title, postingIds));
 }
 
@@ -427,23 +392,34 @@ function openProofDrawer(title, postingIds) {
   const posts = getPostingsByIds(postingIds);
   els.drawerTitle.textContent = `${title} (${posts.length} postings)`;
   els.drawerBody.innerHTML = posts.length
-    ? posts
-        .map(
-          (p) => `
+    ? posts.map((p) => `
       <article class="posting-card">
         <strong>${escapeHtml(p.title)}</strong>
         <div class="muted">${escapeHtml(p.company)} · ${escapeHtml(p.location)}</div>
         <p>${escapeHtml(p.description || "")}</p>
         ${p.redirect_url ? `<a href="${escapeHtml(p.redirect_url)}" target="_blank" rel="noopener">Open on Adzuna ↗</a>` : ""}
-      </article>`
-        )
-        .join("")
-    : `<p class="muted">No individual postings attached to this metric.</p>`;
+      </article>`).join("")
+    : `<p class="muted">Individual posting snippets are available on live runs (sample summaries store aggregate IDs).</p>`;
   els.evidenceDrawer.hidden = false;
 }
 
 els.drawerClose.addEventListener("click", () => {
   els.evidenceDrawer.hidden = true;
+});
+
+els.proofLauncher.addEventListener("click", () => {
+  if (!els.evidenceDrawer.hidden) {
+    els.evidenceDrawer.hidden = true;
+    return;
+  }
+  const allIds = (state.stats && state.stats.all_posting_ids) || Object.keys((state.stats && state.stats.posting_lookup) || {});
+  openProofDrawer("All Analysed Postings", allIds);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !els.evidenceDrawer.hidden) {
+    els.evidenceDrawer.hidden = true;
+  }
 });
 
 function escapeHtml(str) {
@@ -454,7 +430,38 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Render Brief
+// SVG Donut Chart Builder
+function renderDonutSVG(segments) {
+  const total = segments.reduce((acc, s) => acc + s.value, 0) || 1;
+  const radius = 34;
+  const circ = 2 * Math.PI * radius;
+  let offset = 0;
+
+  const circles = segments.map((seg) => {
+    const dash = (seg.value / total) * circ;
+    const html = `<circle cx="44" cy="44" r="${radius}" fill="none" stroke="${seg.color}" stroke-width="12" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" />`;
+    offset += dash;
+    return html;
+  }).join("");
+
+  const legend = segments.map((seg) => `
+    <div class="legend-row">
+      <span class="legend-swatch" style="background:${seg.color}"></span>
+      <span>${escapeHtml(seg.label)}: <strong>${seg.value}</strong></span>
+    </div>
+  `).join("");
+
+  return `
+    <div class="donut-card">
+      <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+        <g transform="rotate(-90 44 44)">${circles}</g>
+      </svg>
+      <div class="donut-legend">${legend}</div>
+    </div>
+  `;
+}
+
+// Render Brief + Charts + Table
 function renderBrief() {
   const brief = state.brief || {};
   const stats = state.stats || {};
@@ -462,11 +469,11 @@ function renderBrief() {
   const allIds = stats.all_posting_ids || [];
 
   els.briefScreen.hidden = false;
+  els.proofLauncherCount.textContent = String(stats.cleaned_count ?? 0);
   els.briefTitle.textContent = `${(brief.recommendations && brief.recommendations.title) || "Talent"} — Market Brief`;
   els.outlookReason.textContent = brief.outlook_reason || "";
   els.briefSummary.textContent = brief.summary || "";
 
-  // Outlook Badge
   const outlook = brief.outlook || "Competitive";
   els.outlookBadge.textContent = outlook;
   els.outlookBadge.className = "pill " + (
@@ -475,11 +482,18 @@ function renderBrief() {
     outlook === "Insufficient data" ? "pill-amber" : "pill-neutral"
   );
 
-  // Exports
-  els.exportMd.href = `/api/runs/${state.threadId}/export?format=md`;
-  els.exportJson.href = `/api/runs/${state.threadId}/export?format=json`;
+  // Export links (only when threadId exists, else direct download from client JSON)
+  if (state.threadId) {
+    els.exportMd.href = `/api/runs/${state.threadId}/export?format=md`;
+    els.exportJson.href = `/api/runs/${state.threadId}/export?format=json`;
+    els.exportMd.hidden = false;
+    els.exportJson.hidden = false;
+  } else {
+    els.exportMd.hidden = true;
+    els.exportJson.hidden = true;
+  }
 
-  // KPI Grid
+  // KPIs
   els.kpiGrid.innerHTML = "";
   const kpis = [
     { label: "ADZUNA TOTAL MATCHES", value: stats.total_matching_count ?? 0, ids: allIds },
@@ -500,7 +514,7 @@ function renderBrief() {
     els.kpiGrid.appendChild(btn);
   });
 
-  // Compensation & Offer Percentile Slider (pure code)
+  // Pay & Offer Slider
   const payConf = salary.confidence || "Low";
   els.payConfidencePill.textContent = salary.median != null ? `${payConf} (n=${salary.disclosed_count})` : "Thin data";
   els.payConfidencePill.className = `pill ${payConf === "High" ? "pill-emerald" : payConf === "Medium" ? "pill-neutral" : "pill-amber"}`;
@@ -518,8 +532,6 @@ function renderBrief() {
       </div>
       <p class="muted">Based on ${salary.disclosed_count} disclosed salaries (${salary.predicted_excluded_count || 0} predicted excluded).</p>
     `;
-
-    // Configure Offer Slider from disclosed P25..P75 (extended ±30%)
     const minVal = Math.max(1000, Math.round(salary.p25 * 0.7));
     const maxVal = Math.round(salary.p75 * 1.3);
     els.offerSlider.min = String(minVal);
@@ -534,14 +546,16 @@ function renderBrief() {
       const disclosed = (salary.posting_ids || [])
         .map((id) => lookup[id])
         .filter(Boolean)
-        .map((p) => {
-          if (p.salary_min != null && p.salary_max != null) return (p.salary_min + p.salary_max) / 2;
-          return p.salary_min ?? p.salary_max ?? 0;
-        })
+        .map((p) => (p.salary_min != null && p.salary_max != null ? (p.salary_min + p.salary_max) / 2 : p.salary_min ?? p.salary_max ?? 0))
         .filter((v) => v > 0);
-      const below = disclosed.filter((v) => offer > v).length;
-      const pct = disclosed.length ? Math.round((below / disclosed.length) * 100) : 50;
-      els.offerPercentileResult.textContent = `This offer is above ${pct}% of disclosed salaries (n=${disclosed.length}).`;
+      let pct = 50;
+      if (disclosed.length) {
+        pct = Math.round((disclosed.filter((v) => offer > v).length / disclosed.length) * 100);
+      } else if (offer >= salary.p75) pct = 75;
+      else if (offer >= salary.median) pct = 50;
+      else if (offer >= salary.p25) pct = 25;
+      else pct = 10;
+      els.offerPercentileResult.textContent = `This offer is above ~${pct}% of disclosed salaries (n=${salary.disclosed_count}).`;
     };
     els.offerSlider.oninput = updateSlider;
     updateSlider();
@@ -550,8 +564,27 @@ function renderBrief() {
     els.payContent.innerHTML = `<p class="muted">Not enough disclosed salary data (${salary.disclosed_count || 0} disclosed; ${salary.predicted_excluded_count || 0} predicted excluded).</p>`;
   }
 
-  // Skills Bars
-  els.skillsCoveragePill.textContent = `Visible in ${stats.skills_visible_count || 0} of ${stats.cleaned_count || 0}`;
+  // Donut / Pie Charts
+  const cleaned = stats.cleaned_count || 0;
+  const disclosedCount = salary.disclosed_count || 0;
+  const predictedCount = salary.predicted_excluded_count || 0;
+  const undisclosedCount = Math.max(0, cleaned - disclosedCount - predictedCount);
+  const staleCount = stats.stale_over_30d_count || 0;
+  const freshCount = Math.max(0, cleaned - staleCount);
+
+  els.donutCharts.innerHTML =
+    renderDonutSVG([
+      { label: "Disclosed Pay", value: disclosedCount, color: "var(--accent)" },
+      { label: "Predicted Excluded", value: predictedCount, color: "var(--amber)" },
+      { label: "No Pay Listed", value: undisclosedCount, color: "var(--muted)" },
+    ]) +
+    renderDonutSVG([
+      { label: "Fresh ≤30d", value: freshCount, color: "var(--accent)" },
+      { label: "Older >30d", value: staleCount, color: "var(--copper)" },
+    ]);
+
+  // Skills Bar Chart
+  els.skillsCoveragePill.textContent = `Visible in ${stats.skills_visible_count || 0} of ${cleaned}`;
   els.skillsBars.innerHTML = "";
   const topSkills = stats.top_skills || [];
   if (!topSkills.length) {
@@ -570,6 +603,30 @@ function renderBrief() {
       `;
       attachEvidenceTrigger(row, `Skill: ${sk.name}`, sk.posting_ids || []);
       els.skillsBars.appendChild(row);
+    });
+  }
+
+  // Employers Bar Chart
+  els.employersBars.innerHTML = "";
+  const topEmployers = stats.top_employers || [];
+  if (!topEmployers.length) {
+    els.employersBars.innerHTML = `<p class="muted">No distinct employer breakdown available.</p>`;
+  } else {
+    const maxEmp = Math.max(...topEmployers.map((e) => e.count || 1), 1);
+    topEmployers.forEach((emp) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "skill-row";
+      const pct = Math.round(((emp.count || 0) / maxEmp) * 100);
+      row.innerHTML = `
+        <div class="skill-row-head">
+          <strong>${escapeHtml(emp.name)}</strong>
+          <span>${emp.count} posting(s)</span>
+        </div>
+        <div class="skill-track"><div class="skill-fill employer-fill" style="width:${pct}%"></div></div>
+      `;
+      attachEvidenceTrigger(row, `Employer: ${emp.name}`, emp.posting_ids || []);
+      els.employersBars.appendChild(row);
     });
   }
 
@@ -597,9 +654,45 @@ function renderBrief() {
     <p><strong>Lead Skills:</strong> ${escapeHtml((rec.top_skills || []).join(", ") || "Not enough data")}</p>
   `;
   els.runNotesList.innerHTML = (brief.run_notes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+
+  // Postings Data Table
+  renderPostingsTable("");
 }
 
-// Cursor Effects (Evidence Ring, Spotlight Glow, Magnetic Button, Radar Ripple)
+function renderPostingsTable(query) {
+  const lookup = (state.stats && state.stats.posting_lookup) || {};
+  const rows = Object.values(lookup);
+  const q = (query || "").toLowerCase().trim();
+  const filtered = q
+    ? rows.filter((p) => `${p.title} ${p.company} ${p.location}`.toLowerCase().includes(q))
+    : rows;
+
+  if (!filtered.length) {
+    els.tableBody.innerHTML = `<tr><td colspan="5" class="muted">Run a live search to inspect individual Adzuna postings in this table.</td></tr>`;
+    return;
+  }
+
+  els.tableBody.innerHTML = filtered.slice(0, 60).map((p) => {
+    let pay = "Not disclosed";
+    if (p.salary_is_predicted) pay = "Predicted (excluded)";
+    else if (p.salary_min != null || p.salary_max != null) {
+      pay = `${p.currency || ""} ${p.salary_min ?? ""}–${p.salary_max ?? ""}`;
+    }
+    return `
+      <tr>
+        <td><strong>${escapeHtml(p.title)}</strong></td>
+        <td>${escapeHtml(p.company)}</td>
+        <td>${escapeHtml(p.location)}</td>
+        <td>${escapeHtml(pay)}</td>
+        <td>${p.redirect_url ? `<a href="${escapeHtml(p.redirect_url)}" target="_blank" rel="noopener">Adzuna ↗</a>` : "—"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+els.tableFilter.addEventListener("input", (e) => renderPostingsTable(e.target.value));
+
+// Cursor Effects
 if (effectsEnabled) {
   window.addEventListener("mousemove", (e) => {
     els.evidenceRing.style.left = `${e.clientX}px`;
@@ -621,9 +714,7 @@ if (effectsEnabled) {
       const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
       btn.style.transform = `translate(${dx}px, ${dy}px)`;
     });
-    btn.addEventListener("mouseleave", () => {
-      btn.style.transform = "";
-    });
+    btn.addEventListener("mouseleave", () => { btn.style.transform = ""; });
   });
 
   window.addEventListener("click", (e) => {

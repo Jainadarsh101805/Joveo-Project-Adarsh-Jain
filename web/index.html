@@ -14,12 +14,22 @@
   <div id="evidence-ring" class="evidence-ring" aria-hidden="true"><span>PROOF</span></div>
   <div id="evidence-preview" class="evidence-preview" role="tooltip" hidden></div>
 
+  <!-- Top Navigation Bar -->
   <header class="topbar">
     <div class="brand">
       <span class="pulse-dot" id="status-dot" aria-hidden="true"></span>
       <span class="brand-name">TALENT MARKET SCOUT</span>
       <span class="brand-tag">SOURCE: ADZUNA JOBS API</span>
     </div>
+
+    <nav class="navbar-links" aria-label="Primary navigation">
+      <a href="#screen-request" class="nav-link">Scout</a>
+      <a href="#screen-architecture" class="nav-link">LangGraph</a>
+      <a href="#screen-brief" class="nav-link">Analytics</a>
+      <button type="button" class="nav-link nav-sample-btn" data-sample="data_analyst_bangalore">Sample: Bangalore</button>
+      <button type="button" class="nav-link nav-sample-btn" data-sample="engineer_texas">Sample: Texas</button>
+    </nav>
+
     <div class="topbar-actions">
       <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle light export theme">
         Light Export Theme
@@ -28,6 +38,23 @@
   </header>
 
   <main class="shell">
+    <!-- Hero Overview Strip -->
+    <section class="hero-banner">
+      <div class="hero-copy">
+        <div class="eyebrow">EVIDENCE-BACKED HIRING INTELLIGENCE</div>
+        <h1 class="hero-title">Every market number backed by real Adzuna postings.</h1>
+        <p class="hero-sub">
+          Python computes all demand, compensation, skill, and confidence metrics.
+          Gemini only clarifies ambiguity, plans searches, and writes verified prose.
+        </p>
+      </div>
+      <div class="hero-badges">
+        <div class="mini-stat"><span class="mini-k">STATEGRAPH</span><strong>13 Nodes</strong></div>
+        <div class="mini-stat"><span class="mini-k">HITL PAUSES</span><strong>2 Interrupts</strong></div>
+        <div class="mini-stat"><span class="mini-k">MEMORY</span><strong>SQLite Store</strong></div>
+      </div>
+    </section>
+
     <!-- 1. REQUEST SCREEN -->
     <section class="card spotlight-card request-card" id="screen-request">
       <div class="eyebrow">01 · HIRING INTAKE</div>
@@ -81,34 +108,98 @@
       </form>
     </section>
 
-    <!-- 2. FLIGHT RECORDER (LIVE GRAPH) -->
-    <section class="card spotlight-card recorder-card" id="screen-recorder" hidden>
+    <!-- 2. INTERACTIVE LANGGRAPH ARCHITECTURE + FLIGHT RECORDER -->
+    <section class="card spotlight-card recorder-card" id="screen-architecture">
       <div class="section-head">
         <div>
-          <div class="eyebrow">02 · FLIGHT RECORDER</div>
-          <h2 class="section-title">Live LangGraph Execution</h2>
+          <div class="eyebrow">02 · LANGGRAPH ARCHITECTURE &amp; FLIGHT RECORDER</div>
+          <h2 class="section-title">Explicit StateGraph Execution</h2>
         </div>
-        <span id="run-status-pill" class="pill pill-neutral">IDLE</span>
+        <span id="run-status-pill" class="pill pill-neutral">READY</span>
       </div>
 
-      <div class="graph-track" id="graph-track" aria-label="Agent execution graph">
+      <!-- Visual SVG LangGraph Diagram -->
+      <div class="svg-graph-wrap">
+        <svg class="langgraph-svg" viewBox="0 0 1100 220" role="img" aria-label="LangGraph StateGraph diagram">
+          <defs>
+            <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <!-- Main flow edges -->
+          <g class="lg-edges">
+            <line x1="95" y1="65" x2="135" y2="65" marker-end="url(#arrow-head)" />
+            <line x1="255" y1="65" x2="295" y2="65" marker-end="url(#arrow-head)" />
+            <line x1="415" y1="65" x2="455" y2="65" marker-end="url(#arrow-head)" />
+            <line x1="575" y1="65" x2="615" y2="65" marker-end="url(#arrow-head)" />
+            <line x1="735" y1="65" x2="775" y2="65" marker-end="url(#arrow-head)" />
+            <line x1="895" y1="65" x2="935" y2="65" marker-end="url(#arrow-head)" />
+            <!-- Downward / branch edges -->
+            <path d="M 195 90 L 195 145 L 295 145" fill="none" marker-end="url(#arrow-head)" />
+            <path d="M 355 120 L 355 92" fill="none" marker-end="url(#arrow-head)" />
+            <path d="M 675 90 L 675 145" fill="none" marker-end="url(#arrow-head)" />
+            <path d="M 835 90 L 835 145" fill="none" marker-end="url(#arrow-head)" />
+            <path d="M 835 170 L 675 170 L 675 92" fill="none" marker-end="url(#arrow-head)" />
+            <line x1="995" y1="90" x2="995" y2="145" marker-end="url(#arrow-head)" />
+            <line x1="935" y1="168" x2="895" y2="168" marker-end="url(#arrow-head)" />
+          </g>
+
+          <!-- Nodes -->
+          <g class="lg-node" data-node="intake" transform="translate(15,40)">
+            <rect width="80" height="48" rx="10" /><text x="40" y="29">intake</text>
+          </g>
+          <g class="lg-node" data-node="check_clarity" transform="translate(135,40)">
+            <rect width="120" height="48" rx="10" /><text x="60" y="29">check_clarity</text>
+          </g>
+          <g class="lg-node lg-interrupt" data-node="ask_user" transform="translate(295,122)">
+            <rect width="120" height="46" rx="10" /><text x="60" y="28">ask_user ⏸</text>
+          </g>
+          <g class="lg-node" data-node="plan_search" transform="translate(295,40)">
+            <rect width="120" height="48" rx="10" /><text x="60" y="29">plan_search</text>
+          </g>
+          <g class="lg-node lg-interrupt" data-node="approve_plan" transform="translate(455,40)">
+            <rect width="120" height="48" rx="10" /><text x="60" y="29">approve_plan ⏸</text>
+          </g>
+          <g class="lg-node" data-node="fetch_agent" transform="translate(615,40)">
+            <rect width="120" height="48" rx="10" /><text x="60" y="29">fetch_agent</text>
+          </g>
+          <g class="lg-node" data-node="tools" transform="translate(615,145)">
+            <rect width="120" height="46" rx="10" /><text x="60" y="28">tools (Adzuna)</text>
+          </g>
+          <g class="lg-node" data-node="clean_dedupe" transform="translate(775,40)">
+            <rect width="120" height="48" rx="10" /><text x="60" y="29">clean_dedupe</text>
+          </g>
+          <g class="lg-node lg-branch" data-node="broaden" transform="translate(775,145)">
+            <rect width="120" height="46" rx="10" /><text x="60" y="28">broaden ↺</text>
+          </g>
+          <g class="lg-node" data-node="analyse_batch" transform="translate(935,40)">
+            <rect width="140" height="48" rx="10" /><text x="70" y="29">analyse_batch (Send)</text>
+          </g>
+          <g class="lg-node" data-node="merge_stats" transform="translate(935,145)">
+            <rect width="140" height="46" rx="10" /><text x="70" y="28">merge_stats</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Compact Node Pills for write_brief & verify_numbers -->
+      <div class="graph-track" id="graph-track" aria-label="Agent execution sequence">
         <div class="graph-node" data-node="intake">intake</div>
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="check_clarity">check_clarity</div>
         <span class="graph-arrow">→</span>
-        <div class="graph-node graph-branch" data-node="ask_user">ask_user ⏸</div>
+        <div class="graph-node" data-node="ask_user">ask_user ⏸</div>
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="plan_search">plan_search</div>
         <span class="graph-arrow">→</span>
-        <div class="graph-node graph-branch" data-node="approve_plan">approve_plan ⏸</div>
+        <div class="graph-node" data-node="approve_plan">approve_plan ⏸</div>
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="fetch_agent">fetch_agent</div>
         <span class="graph-arrow">↔</span>
-        <div class="graph-node" data-node="tools">tools (Adzuna)</div>
+        <div class="graph-node" data-node="tools">tools</div>
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="clean_dedupe">clean_dedupe</div>
         <span class="graph-arrow">→</span>
-        <div class="graph-node graph-branch" data-node="broaden">broaden ↺</div>
+        <div class="graph-node" data-node="broaden">broaden ↺</div>
         <span class="graph-arrow">→</span>
         <div class="graph-node" data-node="analyse_batch">analyse_batch</div>
         <span class="graph-arrow">→</span>
@@ -119,7 +210,7 @@
         <div class="graph-node" data-node="verify_numbers">verify_numbers</div>
       </div>
 
-      <div class="log-strip" id="log-strip" aria-live="polite"></div>
+      <div class="log-strip" id="log-strip" aria-live="polite" hidden></div>
     </section>
 
     <!-- 3. CLARIFY PAUSE SCREEN -->
@@ -168,7 +259,7 @@
       <p id="error-message"></p>
     </section>
 
-    <!-- 4. BRIEF SCREEN ("SHOW ME THE PROOF") -->
+    <!-- 4. BRIEF & ANALYTICS SCREEN ("SHOW ME THE PROOF") -->
     <section id="screen-brief" class="brief-layout" hidden>
       <div class="card spotlight-card brief-hero">
         <div class="brief-hero-top">
@@ -188,8 +279,8 @@
         <div class="kpi-grid" id="kpi-grid"></div>
       </div>
 
+      <!-- Charts Row 1: Compensation + Offer Slider | Pie Charts -->
       <div class="brief-columns">
-        <!-- Compensation + Offer Slider -->
         <div class="card spotlight-card">
           <div class="section-head">
             <div>
@@ -209,16 +300,30 @@
           </div>
         </div>
 
-        <!-- Skills Coverage -->
+        <div class="card spotlight-card">
+          <div class="eyebrow">MARKET BREAKDOWN · DONUT CHARTS</div>
+          <h2 class="section-title">Salary Transparency &amp; Freshness</h2>
+          <div id="donut-charts" class="donut-grid"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Skills Bar Chart | Top Employers Bar Chart -->
+      <div class="brief-columns">
         <div class="card spotlight-card">
           <div class="section-head">
             <div>
-              <div class="eyebrow">SKILLS</div>
+              <div class="eyebrow">SKILLS BAR CHART</div>
               <h2 class="section-title">Most-Requested Skills</h2>
             </div>
             <span id="skills-coverage-pill" class="pill pill-neutral">—</span>
           </div>
           <div id="skills-bars" class="skills-bars"></div>
+        </div>
+
+        <div class="card spotlight-card">
+          <div class="eyebrow">EMPLOYERS BAR CHART</div>
+          <h2 class="section-title">Top Hiring Employers</h2>
+          <div id="employers-bars" class="skills-bars"></div>
         </div>
       </div>
 
@@ -231,16 +336,48 @@
         </div>
 
         <div class="card spotlight-card">
-          <div class="eyebrow">RECOMMENDATIONS & RUN NOTES</div>
+          <div class="eyebrow">RECOMMENDATIONS &amp; RUN NOTES</div>
           <h2 class="section-title">Action Plan</h2>
           <div id="recommendations-box" class="recommendations-box"></div>
           <ul id="run-notes-list" class="run-notes-list"></ul>
         </div>
       </div>
+
+      <!-- Postings Data Table -->
+      <div class="card spotlight-card" id="postings-table-card">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">RAW ADZUNA EVIDENCE TABLE</div>
+            <h2 class="section-title">Cleaned Postings Ledger</h2>
+          </div>
+          <input id="table-filter" class="table-filter" type="search" placeholder="Filter by title, company, or city..." aria-label="Filter postings table" />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Disclosed Pay</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody id="postings-table-body"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Pinned Evidence Drawer -->
+  <!-- Floating Proof Vault Launcher (Closed by default; opens popup on click) -->
+  <button id="proof-launcher" class="proof-launcher" type="button" aria-label="Open Scout Proof Vault">
+    <span class="bot-icon" aria-hidden="true">◈</span>
+    <span>Proof Vault</span>
+    <span id="proof-launcher-count" class="launcher-count">0</span>
+  </button>
+
+  <!-- Pinned Evidence Popup Drawer -->
   <aside id="evidence-drawer" class="evidence-drawer" aria-label="Pinned posting proof" hidden>
     <div class="drawer-head">
       <div>

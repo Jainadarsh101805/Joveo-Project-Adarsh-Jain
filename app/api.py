@@ -124,6 +124,24 @@ def health() -> dict[str, str]:
     return {"status": "ok", "data_source": "Adzuna Jobs API"}
 
 
+@app.get("/api/samples/{sample_name}")
+def get_sample(sample_name: str) -> dict[str, Any]:
+    """Return a pre-computed sample run JSON for instant UI preview."""
+    allowed = {
+        "data_analyst_bangalore": "data_analyst_bangalore.json",
+        "engineer_texas": "engineer_texas.json",
+    }
+    filename = allowed.get(sample_name)
+    if not filename:
+        raise HTTPException(status_code=404, detail="Sample not found.")
+    sample_path = Path(__file__).resolve().parent.parent / "samples" / filename
+    if not sample_path.exists():
+        raise HTTPException(status_code=404, detail="Sample file missing.")
+    data = json.loads(sample_path.read_text(encoding="utf-8"))
+    evidence = data.pop("evidence_stats", {})
+    return {"brief": data, "stats": evidence, "sample_name": sample_name}
+
+
 @app.post("/api/runs")
 def start_run(body: StartRunRequest) -> StreamingResponse:
     """Start a new scout run and stream LangGraph node events over SSE."""

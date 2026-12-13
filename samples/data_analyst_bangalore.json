@@ -1,0 +1,365 @@
+{
+  "summary": "Based on data from the Adzuna Jobs API, the Data Analyst market in Bangalore displays competitive hiring activity with 197 matching postings across 66 distinct employers. Analysis of 80 cleaned job postings reveals an annual median salary of 1,450,000 INR based on 7 disclosed figures. Key focus areas across job requirements include ETL processes, database management with SQL, and reporting tools.",
+  "insights": [
+    {
+      "text": "Demand is spread across 66 distinct employers, led by Amazon with 4 listings and Eurofins GSC IT DC with 3 listings out of 197 total matching postings.",
+      "confidence": "High",
+      "n": 80,
+      "posting_ids": [
+        "5969568911",
+        "5983734064",
+        "5989783492",
+        "5987239980",
+        "5972370915",
+        "5982300432",
+        "5964774530",
+        "6000805227",
+        "6002220974",
+        "6001461608",
+        "5972408749",
+        "5979238099",
+        "5995666089",
+        "6000804540",
+        "5996767200",
+        "5987233012",
+        "5988869393",
+        "5996252513",
+        "5997996462",
+        "5991319463",
+        "5986177203",
+        "5970531286",
+        "5994548741",
+        "5973111570",
+        "5990723811",
+        "5987462482",
+        "5964494066",
+        "5983333533",
+        "6000814523",
+        "6000805333",
+        "5975254354",
+        "5964782207",
+        "5988869388",
+        "5993508417",
+        "6001429083",
+        "5967974292",
+        "5996926719",
+        "5993596793",
+        "5972595057",
+        "5970562569",
+        "5987835937",
+        "5986479610",
+        "5989786317",
+        "5993356835",
+        "5996255177",
+        "5988271203",
+        "5984919007",
+        "5985833675",
+        "5965395340",
+        "5989807319",
+        "5986169743",
+        "5989225523",
+        "5990725079",
+        "5996474932",
+        "5990727962",
+        "5990725336",
+        "6000607373",
+        "5981944934",
+        "5974797440",
+        "5981945263",
+        "6002221089",
+        "5996474925",
+        "5992088765",
+        "5990729081",
+        "5972593379",
+        "5998843087",
+        "5990725273",
+        "5980745145",
+        "5989549926",
+        "5998125029",
+        "5997830362",
+        "5999963941",
+        "5984919010",
+        "5995665882",
+        "5994826359",
+        "5966625143",
+        "5991347491",
+        "5989225267",
+        "5989815714",
+        "5987462458"
+      ]
+    },
+    {
+      "text": "Disclosed annual salaries reflect a median of 1,450,000 INR, with a 25th percentile of 1,250,000 INR and a 75th percentile of 1,650,000 INR across 7 disclosed postings.",
+      "confidence": "Low",
+      "n": 7,
+      "posting_ids": [
+        "5987233012",
+        "5997996462",
+        "5964494066",
+        "5967974292",
+        "5993596793",
+        "5996474932",
+        "5980745145"
+      ]
+    },
+    {
+      "text": "ETL leads technical skill requirements across 8 postings, followed by SQL in 6 postings and Spark in 4 postings out of 80 cleaned roles.",
+      "confidence": "High",
+      "n": 17,
+      "posting_ids": [
+        "5997996462",
+        "5993596793",
+        "6000607373",
+        "5981944934",
+        "5981945263",
+        "5996474925",
+        "5980745145",
+        "5998125029"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Data Analyst",
+    "salary_band": "INR 1,250,000 – 1,650,000 annual (median INR 1,450,000, n=7)",
+    "top_skills": [
+      "ETL",
+      "SQL",
+      "Spark",
+      "Power BI",
+      "Python"
+    ]
+  },
+  "outlook": "Competitive",
+  "outlook_reason": "66 distinct employers across 197 matching postings competing for similar talent (demand-side estimate).",
+  "run_notes": [
+    "Data source: Adzuna Jobs API (snippet-level job descriptions).",
+    "Postings analysed: 80 cleaned (from 118 raw fetched, 197 total matching on Adzuna)."
+  ],
+  "data_source": "Adzuna Jobs API",
+  "evidence_stats": {
+    "total_matching_count": 197,
+    "cleaned_count": 80,
+    "distinct_employers": 66,
+    "skills_visible_count": 17,
+    "salary": {
+      "currency": "INR",
+      "period": "annual",
+      "disclosed_count": 7,
+      "total_postings": 80,
+      "predicted_excluded_count": 0,
+      "p25": 1250000.0,
+      "median": 1450000.0,
+      "p75": 1650000.0,
+      "confidence": "Low",
+      "posting_ids": [
+        "5987233012",
+        "5997996462",
+        "5964494066",
+        "5967974292",
+        "5993596793",
+        "5996474932",
+        "5980745145"
+      ],
+      "fx_note": null
+    },
+    "top_skills": [
+      {
+        "name": "ETL",
+        "count": 8,
+        "share_pct": 10.0,
+        "denominator": 80,
+        "posting_ids": [
+          "5997996462",
+          "5993596793",
+          "6000607373",
+          "5981944934",
+          "5981945263",
+          "5996474925",
+          "5980745145",
+          "5998125029"
+        ]
+      },
+      {
+        "name": "SQL",
+        "count": 6,
+        "share_pct": 7.5,
+        "denominator": 80,
+        "posting_ids": [
+          "5983734064",
+          "6000805227",
+          "5996767200",
+          "5993596793",
+          "5980745145",
+          "5998125029"
+        ]
+      },
+      {
+        "name": "Spark",
+        "count": 4,
+        "share_pct": 5.0,
+        "denominator": 80,
+        "posting_ids": [
+          "6000805227",
+          "5996474925",
+          "5980745145",
+          "5989549926"
+        ]
+      },
+      {
+        "name": "Power BI",
+        "count": 3,
+        "share_pct": 3.8,
+        "denominator": 80,
+        "posting_ids": [
+          "5983734064",
+          "5996767200",
+          "5998125029"
+        ]
+      },
+      {
+        "name": "Python",
+        "count": 3,
+        "share_pct": 3.8,
+        "denominator": 80,
+        "posting_ids": [
+          "6000805227",
+          "5993596793",
+          "5996474925"
+        ]
+      },
+      {
+        "name": "Databricks",
+        "count": 2,
+        "share_pct": 2.5,
+        "denominator": 80,
+        "posting_ids": [
+          "5972408749",
+          "5996474925"
+        ]
+      },
+      {
+        "name": "Agile",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "5973111570"
+        ]
+      },
+      {
+        "name": "AWS",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "6000607373"
+        ]
+      },
+      {
+        "name": "Azure",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "5967974292"
+        ]
+      },
+      {
+        "name": "dbt",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "5996474925"
+        ]
+      },
+      {
+        "name": "Go",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "5990725273"
+        ]
+      },
+      {
+        "name": "Machine Learning",
+        "count": 1,
+        "share_pct": 1.2,
+        "denominator": 80,
+        "posting_ids": [
+          "5990725273"
+        ]
+      }
+    ],
+    "top_employers": [
+      {
+        "name": "Amazon",
+        "count": 4,
+        "posting_ids": [
+          "5990725079",
+          "5990725336",
+          "5974797440",
+          "5990725273"
+        ]
+      },
+      {
+        "name": "Eurofins GSC IT DC",
+        "count": 3,
+        "posting_ids": [
+          "5969568911",
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "name": "Cisco",
+        "count": 2,
+        "posting_ids": [
+          "6001461608",
+          "5984919010"
+        ]
+      },
+      {
+        "name": "Euromonitor",
+        "count": 2,
+        "posting_ids": [
+          "5986177203",
+          "5993356835"
+        ]
+      },
+      {
+        "name": "NetApp",
+        "count": 2,
+        "posting_ids": [
+          "5990727962",
+          "5966625143"
+        ]
+      },
+      {
+        "name": "Novo Nordisk",
+        "count": 2,
+        "posting_ids": [
+          "5999963941",
+          "5994826359"
+        ]
+      },
+      {
+        "name": "Smiths Detection",
+        "count": 2,
+        "posting_ids": [
+          "5983734064",
+          "5996767200"
+        ]
+      },
+      {
+        "name": "Stanley Black and Decker",
+        "count": 2,
+        "posting_ids": [
+          "6000814523",
+          "5987462458"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "summary": "The Software Engineer market in Austin, Texas shows strong demand with 1091 total matching postings across 26 distinct employers, sourced via the Adzuna Jobs API. Compensation data indicates a median salary of 188,000 USD among disclosed listings.",
+  "insights": [
+    {
+      "text": "There are 1091 total matching postings and 26 distinct employers competing for talent in this market according to the Adzuna Jobs API.",
+      "confidence": "High",
+      "n": 49,
+      "posting_ids": [
+        "5996272974",
+        "5996272946",
+        "5975947797",
+        "5994772344",
+        "5996233668",
+        "5994422570",
+        "5996234281",
+        "5994772126",
+        "5988225894",
+        "5989975507",
+        "5993735106",
+        "5989978241",
+        "5989973342",
+        "5973283151",
+        "5993502432",
+        "5983861164",
+        "5983862005",
+        "5993502929",
+        "5983861431",
+        "5993502952",
+        "5993502930",
+        "5993502129",
+        "5993502878",
+        "5988076392",
+        "5998555187",
+        "5993502239",
+        "6000390924",
+        "5991300544",
+        "5990067081",
+        "5993502454",
+        "5993502328",
+        "5993502250",
+        "5993502921",
+        "5993502915",
+        "5964988857",
+        "5989972318",
+        "5998545109",
+        "5993502319",
+        "5980531765",
+        "5999307225",
+        "5966895741",
+        "5998097841",
+        "5991316867",
+        "5968756436",
+        "5992379691",
+        "5992379177",
+        "5981041302",
+        "5990880841",
+        "5978737827"
+      ]
+    },
+    {
+      "text": "Out of 49 total postings, 5 have disclosed salaries with a median of 188,000 USD.",
+      "confidence": "Low",
+      "n": 5,
+      "posting_ids": [
+        "5996272974",
+        "5996272946",
+        "5975947797",
+        "5994422570",
+        "5968756436"
+      ]
+    },
+    {
+      "text": "Top skills include C++ with 5 mentions and Java with 4 mentions out of 49 analyzed postings.",
+      "confidence": "High",
+      "n": 16,
+      "posting_ids": [
+        "5994422570",
+        "5989975507",
+        "5993735106",
+        "5989978241",
+        "5988076392"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Software Engineer",
+    "salary_band": "USD 150,000 – 200,000 annual (median USD 188,000, n=5)",
+    "top_skills": [
+      "C++",
+      "Java",
+      "Python",
+      "Communication",
+      "Linux"
+    ]
+  },
+  "outlook": "Competitive",
+  "outlook_reason": "26 distinct employers across 1091 matching postings competing for similar talent (demand-side estimate).",
+  "run_notes": [
+    "Data source: Adzuna Jobs API (snippet-level job descriptions).",
+    "User clarification answers: [{'round': 1, 'response': 'Software Engineer in Austin, Texas'}]",
+    "Postings analysed: 49 cleaned (from 50 raw fetched, 1091 total matching on Adzuna).",
+    "Excluded 44 posting(s) with predicted salaries."
+  ],
+  "data_source": "Adzuna Jobs API",
+  "evidence_stats": {
+    "total_matching_count": 1091,
+    "cleaned_count": 49,
+    "distinct_employers": 26,
+    "skills_visible_count": 16,
+    "salary": {
+      "currency": "USD",
+      "period": "annual",
+      "disclosed_count": 5,
+      "total_postings": 49,
+      "predicted_excluded_count": 44,
+      "p25": 150000.0,
+      "median": 188000.0,
+      "p75": 200000.0,
+      "confidence": "Low",
+      "posting_ids": [
+        "5996272974",
+        "5996272946",
+        "5975947797",
+        "5994422570",
+        "5968756436"
+      ],
+      "fx_note": null
+    },
+    "top_skills": [
+      {
+        "name": "C++",
+        "count": 5,
+        "share_pct": 10.2,
+        "denominator": 49,
+        "posting_ids": [
+          "5994422570",
+          "5989975507",
+          "5993735106",
+          "5989978241",
+          "5988076392"
+        ]
+      },
+      {
+        "name": "Java",
+        "count": 4,
+        "share_pct": 8.2,
+        "denominator": 49,
+        "posting_ids": [
+          "5996234281",
+          "5991300544",
+          "5989972318",
+          "5998545109"
+        ]
+      },
+      {
+        "name": "Python",
+        "count": 4,
+        "share_pct": 8.2,
+        "denominator": 49,
+        "posting_ids": [
+          "5989975507",
+          "5993735106",
+          "5989978241",
+          "5992379691"
+        ]
+      },
+      {
+        "name": "Communication",
+        "count": 3,
+        "share_pct": 6.1,
+        "denominator": 49,
+        "posting_ids": [
+          "5989975507",
+          "5993735106",
+          "5989978241"
+        ]
+      },
+      {
+        "name": "Linux",
+        "count": 3,
+        "share_pct": 6.1,
+        "denominator": 49,
+        "posting_ids": [
+          "5994422570",
+          "5993735106",
+          "5989978241"
+        ]
+      },
+      {
+        "name": "dbt",
+        "count": 2,
+        "share_pct": 4.1,
+        "denominator": 49,
+        "posting_ids": [
+          "5996233668",
+          "5988225894"
+        ]
+      },
+      {
+        "name": "GCP",
+        "count": 2,
+        "share_pct": 4.1,
+        "denominator": 49,
+        "posting_ids": [
+          "5998555187",
+          "5998545109"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "count": 2,
+        "share_pct": 4.1,
+        "denominator": 49,
+        "posting_ids": [
+          "5975947797",
+          "5992379691"
+        ]
+      },
+      {
+        "name": "CI/CD",
+        "count": 1,
+        "share_pct": 2.0,
+        "denominator": 49,
+        "posting_ids": [
+          "5993502319"
+        ]
+      },
+      {
+        "name": "Machine Learning",
+        "count": 1,
+        "share_pct": 2.0,
+        "denominator": 49,
+        "posting_ids": [
+          "5988076392"
+        ]
+      },
+      {
+        "name": "Microservices",
+        "count": 1,
+        "share_pct": 2.0,
+        "denominator": 49,
+        "posting_ids": [
+          "5973283151"
+        ]
+      },
+      {
+        "name": "React",
+        "count": 1,
+        "share_pct": 2.0,
+        "denominator": 49,
+        "posting_ids": [
+          "5989972318"
+        ]
+      }
+    ],
+    "top_employers": [
+      {
+        "name": "Elastic",
+        "count": 12,
+        "posting_ids": [
+          "5993502432",
+          "5993502929",
+          "5993502952",
+          "5993502930",
+          "5993502129",
+          "5993502878",
+          "5993502454",
+          "5993502328",
+          "5993502250",
+          "5993502921",
+          "5993502915",
+          "5993502319"
+        ]
+      },
+      {
+        "name": "Oracle Corporation",
+        "count": 4,
+        "posting_ids": [
+          "5989973342",
+          "5973283151",
+          "6000390924",
+          "5990067081"
+        ]
+      },
+      {
+        "name": "Procore",
+        "count": 3,
+        "posting_ids": [
+          "5983861164",
+          "5983862005",
+          "5983861431"
+        ]
+      },
+      {
+        "name": "Apex Systems",
+        "count": 2,
+        "posting_ids": [
+          "5998555187",
+          "5998545109"
+        ]
+      },
+      {
+        "name": "Charles Schwab",
+        "count": 2,
+        "posting_ids": [
+          "5996234281",
+          "5991300544"
+        ]
+      },
+      {
+        "name": "dbt Labs",
+        "count": 2,
+        "posting_ids": [
+          "5996233668",
+          "5988225894"
+        ]
+      },
+      {
+        "name": "Emerson",
+        "count": 2,
+        "posting_ids": [
+          "5999307225",
+          "5998097841"
+        ]
+      },
+      {
+        "name": "Housecall Pro",
+        "count": 2,
+        "posting_ids": [
+          "5994772344",
+          "5994772126"
+        ]
+      }
+    ]
+  }
+}

@@ -6,12 +6,44 @@ from typing import Any
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Send
 
+from app.config import get_settings
+from app.nodes.analysis_nodes import analyse_batch, merge_stats
+from app.nodes.brief_nodes import insufficient_brief, verify_numbers, write_brief
 from app.nodes.clarify import ask_user, check_clarity, route_clarity
-from app.nodes.clean_and_broaden import broaden, clean_dedupe, route_after_clean
+from app.nodes.clean_and_broaden import broaden, clean_dedupe
 from app.nodes.intake import intake
 from app.nodes.plan_and_fetch import execute_tools, fetch_agent, plan_search, route_fetch
 from app.state import AgentState
+
+
+def route_after_clean_or_fanout(state: AgentState) -> str | list[Send]:
+    """Broaden if too few, short-circuit on 0 after retries, or fan out batches via Send."""
+    settings = get_settings()
+    postings = state.get("postings") or []
+    cleaned_count = len(postings)
+    retries = state.get("retries", 0)
+
+    if cleaned_count < settings.min_postings_threshold and retries < settings.max_broaden_retries:
+        return "broaden"
+
+    if cleaned_count == 0:
+        return "insufficient_brief"
+
+    batch_size = settings.analysis_batch_size
+    chunks = [postings[i : i + batch_size] for i in range(0, cleaned_count, batch_size)]
+    return [
+        Send(
+            "analyse_batch",
+            {
+                "batch_index": idx,
+                "batch_postings": chunk,
+                "request": state.get("request") or {},
+            },
+        )
+        for idx, chunk in enumerate(chunks)
+    ]
 
 
 def build_graph(checkpointer: Any | None = None):
@@ -26,6 +58,11 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_node("tools", execute_tools)
     builder.add_node("clean_dedupe", clean_dedupe)
     builder.add_node("broaden", broaden)
+    builder.add_node("insufficient_brief", insufficient_brief)
+    builder.add_node("analyse_batch", analyse_batch)
+    builder.add_node("merge_stats", merge_stats)
+    builder.add_node("write_brief", write_brief)
+    builder.add_node("verify_numbers", verify_numbers)
 
     builder.add_edge(START, "intake")
     builder.add_edge("intake", "check_clarity")
@@ -50,12 +87,14 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_edge("tools", "fetch_agent")
     builder.add_conditional_edges(
         "clean_dedupe",
-        route_after_clean,
-        {
-            "broaden": "broaden",
-            "enough": END,
-        },
+        route_after_clean_or_fanout,
+        ["broaden", "insufficient_brief", "analyse_batch"],
     )
     builder.add_edge("broaden", "fetch_agent")
+    builder.add_edge("insufficient_brief", END)
+    builder.add_edge("analyse_batch", "merge_stats")
+    builder.add_edge("merge_stats", "write_brief")
+    builder.add_edge("write_brief", "verify_numbers")
+    builder.add_edge("verify_numbers", END)
 
     return builder.compile(checkpointer=checkpointer or MemorySaver())

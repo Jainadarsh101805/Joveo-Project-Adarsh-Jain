@@ -15,6 +15,10 @@ _PLAUSIBLE_ANNUAL_BOUNDS: dict[str, tuple[float, float]] = {
     "INR": (120_000.0, 25_000_000.0),
     "GBP": (15_000.0, 800_000.0),
     "EUR": (15_000.0, 800_000.0),
+    "CAD": (20_000.0, 1_000_000.0),
+    "AUD": (25_000.0, 1_000_000.0),
+    "SGD": (20_000.0, 900_000.0),
+    "NZD": (25_000.0, 900_000.0),
 }
 
 _HOURLY_PATTERN = re.compile(r"\b(per\s+hour|/\s*hr|/\s*hour|hourly)\b", re.IGNORECASE)

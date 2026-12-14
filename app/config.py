@@ -81,6 +81,10 @@ class Settings:
             "INR": 1.0 / 85.0,
             "GBP": 1.27,
             "EUR": 1.08,
+            "CAD": 0.71,
+            "AUD": 0.64,
+            "SGD": 0.74,
+            "NZD": 0.59,
         }
     )
     fx_rate_date: str = "2026-12-01"
@@ -94,37 +98,46 @@ COUNTRY_CURRENCIES: dict[str, str] = {
     "in": "INR",
     "us": "USD",
     "gb": "GBP",
+    "ca": "CAD",
+    "au": "AUD",
+    "sg": "SGD",
+    "nz": "NZD",
+    "de": "EUR",
+    "fr": "EUR",
+    "nl": "EUR",
+    "es": "EUR",
+    "it": "EUR",
 }
 
 LOCATION_COUNTRY_HINTS: dict[str, str] = {
-    "india": "in",
-    "in": "in",
-    "bangalore": "in",
-    "bengaluru": "in",
-    "hyderabad": "in",
-    "mumbai": "in",
-    "pune": "in",
-    "chennai": "in",
-    "delhi": "in",
-    "gurgaon": "in",
-    "gurugram": "in",
-    "noida": "in",
-    "kolkata": "in",
-    "us": "us",
-    "usa": "us",
-    "united states": "us",
-    "texas": "us",
-    "austin": "us",
-    "dallas": "us",
-    "houston": "us",
-    "san antonio": "us",
-    "california": "us",
-    "new york": "us",
-    "seattle": "us",
-    "uk": "gb",
-    "gb": "gb",
-    "united kingdom": "gb",
-    "london": "gb",
+    # India
+    "india": "in", "in": "in", "bangalore": "in", "bengaluru": "in",
+    "hyderabad": "in", "mumbai": "in", "pune": "in", "chennai": "in",
+    "delhi": "in", "new delhi": "in", "gurgaon": "in", "gurugram": "in",
+    "noida": "in", "kolkata": "in", "ahmedabad": "in", "jaipur": "in",
+    "kochi": "in", "chandigarh": "in",
+    # United States
+    "us": "us", "usa": "us", "united states": "us", "texas": "us",
+    "austin": "us", "dallas": "us", "houston": "us", "san antonio": "us",
+    "california": "us", "san francisco": "us", "los angeles": "us", "san diego": "us",
+    "new york": "us", "nyc": "us", "manhattan": "us", "brooklyn": "us",
+    "seattle": "us", "chicago": "us", "boston": "us", "atlanta": "us",
+    "denver": "us", "miami": "us", "phoenix": "us", "florida": "us",
+    # United Kingdom
+    "uk": "gb", "gb": "gb", "united kingdom": "gb", "england": "gb",
+    "london": "gb", "manchester": "gb", "birmingham": "gb", "edinburgh": "gb",
+    "bristol": "gb", "leeds": "gb",
+    # Canada
+    "canada": "ca", "ca": "ca", "toronto": "ca", "vancouver": "ca",
+    "montreal": "ca", "calgary": "ca", "ottawa": "ca",
+    # Australia & NZ
+    "australia": "au", "au": "au", "sydney": "au", "melbourne": "au",
+    "brisbane": "au", "perth": "au", "new zealand": "nz", "auckland": "nz",
+    # Singapore & Europe
+    "singapore": "sg", "sg": "sg", "germany": "de", "berlin": "de",
+    "munich": "de", "frankfurt": "de", "france": "fr", "paris": "fr",
+    "netherlands": "nl", "amsterdam": "nl", "spain": "es", "madrid": "es",
+    "italy": "it", "milan": "it",
 }
 
 

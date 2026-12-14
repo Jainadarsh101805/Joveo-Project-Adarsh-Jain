@@ -126,13 +126,12 @@
 
               <div class="request-controls">
                 <div class="presets" aria-label="Quick presets">
-                  <span class="preset-label">Quick fill:</span>
-                  <button type="button" class="chip preset-btn" data-role="Data Analyst" data-location="Bangalore">Data
-                    Analyst · Bangalore</button>
-                  <button type="button" class="chip preset-btn" data-role="Engineer" data-location="Texas">Engineer ·
-                    Texas (Pause Demo)</button>
-                  <button type="button" class="chip preset-btn" data-role="Quantum Compiler Engineer"
-                    data-location="Marfa, Texas">Niche Role (Retry Demo)</button>
+                  <span class="preset-label">All-domain examples:</span>
+                  <button type="button" class="chip preset-btn" data-role="Data Analyst" data-location="Bangalore">Data Analyst · Bangalore</button>
+                  <button type="button" class="chip preset-btn" data-role="Registered Nurse" data-location="London">Registered Nurse · London</button>
+                  <button type="button" class="chip preset-btn" data-role="Financial Analyst" data-location="Toronto">Financial Analyst · Toronto</button>
+                  <button type="button" class="chip preset-btn" data-role="Mechanical Engineer" data-location="Munich">Mechanical Eng · Munich</button>
+                  <button type="button" class="chip preset-btn" data-role="Engineer" data-location="Texas">Engineer · Texas (Pause)</button>
                 </div>
                 <div class="launch-group">
                   <label class="currency-wrap">
@@ -146,6 +145,10 @@
                       <option value="INR">INR</option>
                       <option value="USD">USD</option>
                       <option value="GBP">GBP</option>
+                      <option value="EUR">EUR</option>
+                      <option value="CAD">CAD</option>
+                      <option value="AUD">AUD</option>
+                      <option value="SGD">SGD</option>
                     </select>
                   </label>
                   <button id="launch-btn" type="submit" class="btn btn-primary btn-magnetic">
@@ -579,12 +582,42 @@
     </div>
   </div>
 
-  <!-- Floating Proof Vault Launcher (Closed by default; opens popup on click) -->
-  <button id="proof-launcher" class="proof-launcher" type="button" aria-label="Open Scout Proof Vault">
-    <span class="bot-icon" aria-hidden="true">◈</span>
-    <span>Proof Vault</span>
-    <span id="proof-launcher-count" class="launcher-count">0</span>
-  </button>
+  <!-- Floating Launchers (Closed by default; open popups only on click) -->
+  <div class="floating-dock">
+    <button id="copilot-launcher" class="proof-launcher copilot-btn" type="button" aria-label="Open Scout AI Copilot">
+      <span class="bot-icon" aria-hidden="true">✦</span>
+      <span>Scout Copilot</span>
+    </button>
+    <button id="proof-launcher" class="proof-launcher" type="button" aria-label="Open Scout Proof Vault">
+      <span class="bot-icon" aria-hidden="true">◈</span>
+      <span>Proof Vault</span>
+      <span id="proof-launcher-count" class="launcher-count">0</span>
+    </button>
+  </div>
+
+  <!-- Scout AI Copilot Popup -->
+  <aside id="copilot-drawer" class="copilot-drawer" aria-label="Scout AI Copilot" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">WEBSITE-WIDE AI COPILOT · VOICE &amp; TEXT</div>
+        <h3 class="drawer-title">Ask or Command Anything</h3>
+      </div>
+      <button id="copilot-close" class="btn btn-ghost" type="button" aria-label="Close copilot">Close ✕</button>
+    </div>
+    <div class="copilot-chips">
+      <button type="button" class="chip copilot-quick" data-msg="Compare these two markets">Compare markets</button>
+      <button type="button" class="chip copilot-quick" data-msg="Show me data of Bangalore">Show Bangalore</button>
+      <button type="button" class="chip copilot-quick" data-msg="Search Registered Nurse in London">Nurse · London</button>
+    </div>
+    <div id="copilot-messages" class="copilot-messages">
+      <div class="copilot-msg bot">Hi! Ask me to compare markets, open Bangalore/Texas, open Proof Vault, or run a live search for any role &amp; city (e.g. "Search Financial Analyst in Toronto").</div>
+    </div>
+    <form id="copilot-form" class="copilot-form">
+      <button id="copilot-mic" class="btn btn-ghost" type="button" title="Speak command" aria-label="Speak command">🎤</button>
+      <input id="copilot-input" type="text" placeholder="Type or speak a command..." required />
+      <button type="submit" class="btn btn-primary">Go</button>
+    </form>
+  </aside>
 
   <!-- Pinned Evidence Popup Drawer -->
   <aside id="evidence-drawer" class="evidence-drawer" aria-label="Pinned posting proof" hidden>

@@ -780,12 +780,18 @@ body {
 .run-notes-list li { font-size: 0.84rem; color: var(--muted); border-left: 2px solid var(--border); padding-left: 10px; }
 .error-card { border-color: var(--copper); background: var(--copper-soft); }
 
-/* Floating Proof Vault Launcher & Popup Drawer */
-.proof-launcher {
+/* Floating Dock (Proof Vault + Scout Copilot) */
+.floating-dock {
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.proof-launcher {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -800,6 +806,56 @@ body {
   font-size: 0.86rem;
   cursor: pointer;
 }
+
+.copilot-btn { border-color: var(--copper); }
+.copilot-btn .bot-icon { color: var(--copper); }
+
+.copilot-drawer {
+  position: fixed;
+  right: 22px;
+  bottom: 76px;
+  width: min(410px, calc(100vw - 36px));
+  max-height: min(520px, calc(100vh - 140px));
+  background: var(--surface);
+  border: 1px solid var(--copper);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 10px;
+}
+
+.copilot-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.copilot-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 140px;
+  max-height: 260px;
+}
+.copilot-msg {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.copilot-msg.bot { background: var(--surface-2); border: 1px solid var(--border); align-self: flex-start; }
+.copilot-msg.user { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); align-self: flex-end; }
+.copilot-form { display: flex; gap: 6px; }
+.copilot-form input {
+  flex: 1;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+}
+.mic-active { border-color: var(--copper) !important; color: var(--copper) !important; }
 
 .bot-icon { color: var(--accent); font-size: 1.05rem; }
 .launcher-count {

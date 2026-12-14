@@ -183,3 +183,54 @@ def test_api_sse_pause_resume_and_export(monkeypatch) -> None:
     json_res = client.get(f"/api/runs/{thread_id}/export?format=json")
     assert json_res.status_code == 200
     assert json_res.json()["data_source"] == "Adzuna Jobs API"
+
+
+def test_proof_vault_and_copilot_navigation_and_global_domains(monkeypatch) -> None:
+    from app.analysis.skills import aggregate_skills
+    from app.api import CopilotDecision
+    from app.tools.adzuna import resolve_country
+
+    assert resolve_country("Toronto") == "ca"
+    assert resolve_country("Munich") == "de"
+    assert resolve_country("Singapore") == "sg"
+    assert resolve_country("Sydney") == "au"
+
+    skills, visible = aggregate_skills(
+        [
+            {"id": "h1", "title": "Registered Nurse", "description": "EHR, Epic, BLS, HIPAA."},
+            {"id": "f1", "title": "Financial Analyst", "description": "GAAP and Financial Modeling."},
+        ]
+    )
+    assert visible == 2
+    names = {s.name for s in skills}
+    assert "EHR / EMR" in names
+    assert "GAAP" in names
+
+    client = TestClient(app)
+    pv = client.get("/api/proof-vault")
+    assert pv.status_code == 200
+    assert pv.json()["count"] > 0
+
+    c1 = client.post("/api/copilot", json={"message": "compare this two data"})
+    assert c1.status_code == 200
+    assert c1.json()["action_type"] == "navigate"
+    assert c1.json()["target_page"] == "benchmarks"
+
+    c2 = client.post("/api/copilot", json={"message": "show me data of bangalore"})
+    assert c2.json()["target_page"] == "bangalore"
+
+    class _FakeCopilot:
+        def invoke(self, _msgs):
+            return CopilotDecision(
+                reply="Launching live search for Registered Nurse in London.",
+                action_type="run_scout",
+                role="Registered Nurse",
+                location="London",
+            )
+
+    monkeypatch.setattr("app.api.get_structured_llm", lambda *_a, **_k: _FakeCopilot())
+    c3 = client.post("/api/copilot", json={"message": "Search Registered Nurse in London"})
+    assert c3.status_code == 200
+    assert c3.json()["action_type"] == "run_scout"
+    assert c3.json()["role"] == "Registered Nurse"
+    assert c3.json()["location"] == "London"

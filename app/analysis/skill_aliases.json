@@ -41,5 +41,40 @@
   "Microservices": ["microservices", "micro-services"],
   "Linux": ["linux", "unix"],
   "Agile": ["agile", "scrum"],
-  "Communication": ["communication", "stakeholder management"]
+  "Communication": ["communication", "stakeholder management"],
+
+  "Salesforce": ["salesforce", "sfdc"],
+  "HubSpot": ["hubspot"],
+  "CRM": ["crm", "customer relationship management"],
+  "SEO": ["seo", "search engine optimization"],
+  "Google Analytics": ["google analytics", "ga4"],
+  "Digital Marketing": ["digital marketing", "paid media", "ppc", "sem"],
+  "B2B Sales": ["b2b sales", "account executive", "lead generation", "cold calling"],
+
+  "GAAP": ["gaap", "us gaap"],
+  "IFRS": ["ifrs"],
+  "Financial Modeling": ["financial modeling", "financial modelling", "valuation", "dcf"],
+  "SAP": ["sap", "sap fico", "sap erp"],
+  "QuickBooks": ["quickbooks"],
+  "Audit": ["audit", "internal audit", "sox"],
+  "Risk Management": ["risk management", "credit risk", "compliance"],
+
+  "Patient Care": ["patient care", "bedside", "clinical care"],
+  "EHR / EMR": ["ehr", "emr", "epic", "cerner", "electronic health record"],
+  "BLS / ACLS": ["bls", "acls", "basic life support"],
+  "HIPAA": ["hipaa"],
+  "ICU / Critical Care": ["icu", "critical care", "emergency department"],
+  "Clinical Trials": ["clinical trials", "gcp", "pharmacovigilance"],
+
+  "AutoCAD": ["autocad", "cad"],
+  "SolidWorks": ["solidworks"],
+  "MATLAB": ["matlab"],
+  "PLC": ["plc", "scada", "automation"],
+  "HVAC": ["hvac"],
+  "Supply Chain": ["supply chain", "procurement", "inventory management", "logistics"],
+  "Six Sigma": ["six sigma", "lean", "kaizen"],
+
+  "Workday": ["workday"],
+  "Talent Acquisition": ["talent acquisition", "full-cycle recruiting", "sourcing", "ats"],
+  "Payroll": ["payroll", "hris", "benefits administration"]
 }

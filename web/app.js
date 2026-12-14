@@ -74,6 +74,13 @@ const els = {
   evidencePreview: document.getElementById("evidence-preview"),
   proofLauncher: document.getElementById("proof-launcher"),
   proofLauncherCount: document.getElementById("proof-launcher-count"),
+  copilotLauncher: document.getElementById("copilot-launcher"),
+  copilotDrawer: document.getElementById("copilot-drawer"),
+  copilotClose: document.getElementById("copilot-close"),
+  copilotMessages: document.getElementById("copilot-messages"),
+  copilotForm: document.getElementById("copilot-form"),
+  copilotInput: document.getElementById("copilot-input"),
+  copilotMic: document.getElementById("copilot-mic"),
   evidenceDrawer: document.getElementById("evidence-drawer"),
   drawerTitle: document.getElementById("drawer-title"),
   drawerBody: document.getElementById("drawer-body"),
@@ -482,14 +489,35 @@ els.drawerClose.addEventListener("click", () => {
   els.evidenceDrawer.hidden = true;
 });
 
-els.proofLauncher.addEventListener("click", () => {
+els.proofLauncher.addEventListener("click", async () => {
   if (!els.evidenceDrawer.hidden) {
     els.evidenceDrawer.hidden = true;
     return;
   }
+  if (!state.stats || !state.stats.posting_lookup || !Object.keys(state.stats.posting_lookup).length) {
+    await hydrateDefaultProofVault();
+  }
   const allIds = (state.stats && state.stats.all_posting_ids) || Object.keys((state.stats && state.stats.posting_lookup) || {});
-  openProofDrawer("All Analysed Postings", allIds);
+  openProofDrawer("Analysed Adzuna Postings", allIds);
 });
+
+async function hydrateDefaultProofVault() {
+  try {
+    const res = await fetch("/api/proof-vault");
+    if (!res.ok) return;
+    const data = await res.json();
+    state.stats = state.stats || {};
+    state.stats.all_posting_ids = data.all_posting_ids || [];
+    state.stats.posting_lookup = data.posting_lookup || {};
+    const cnt = String(data.count || 0);
+    els.proofLauncherCount.textContent = cnt;
+    if (els.sidebarProofCount) els.sidebarProofCount.textContent = cnt;
+  } catch {
+    // non-blocking
+  }
+}
+
+hydrateDefaultProofVault();
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !els.evidenceDrawer.hidden) {
@@ -1007,6 +1035,84 @@ async function loadMarketPage(sampleName, mountEl) {
   } catch (err) {
     mountEl.innerHTML = `<div class="card error-card"><p>${escapeHtml(err.message)}</p></div>`;
   }
+}
+
+// Scout Copilot (Website-Wide AI Bot: Voice + Text)
+function appendCopilotMsg(text, who) {
+  const div = document.createElement("div");
+  div.className = `copilot-msg ${who}`;
+  div.textContent = text;
+  els.copilotMessages.appendChild(div);
+  els.copilotMessages.scrollTop = els.copilotMessages.scrollHeight;
+}
+
+async function sendCopilotCommand(message) {
+  const clean = (message || "").trim();
+  if (!clean) return;
+  appendCopilotMsg(clean, "user");
+  els.copilotInput.value = "";
+
+  try {
+    const res = await fetch("/api/copilot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: clean,
+        current_page: !els.pageBenchmarks.hidden ? "benchmarks" : !els.pageBangalore.hidden ? "bangalore" : !els.pageTexas.hidden ? "texas" : "scout",
+        active_summary: state.brief ? state.brief.summary : null,
+      }),
+    });
+    const data = await res.json();
+    appendCopilotMsg(data.reply || "Done.", "bot");
+
+    if (data.action_type === "navigate" && data.target_page) {
+      switchPage(data.target_page);
+    } else if (data.action_type === "open_proof") {
+      if (els.evidenceDrawer.hidden) els.proofLauncher.click();
+    } else if (data.action_type === "run_scout" && data.role && data.location) {
+      switchPage("scout");
+      els.roleInput.value = data.role;
+      els.locationInput.value = data.location;
+      els.requestForm.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+  } catch {
+    appendCopilotMsg("Could not reach Copilot endpoint.", "bot");
+  }
+}
+
+els.copilotLauncher.addEventListener("click", () => {
+  els.copilotDrawer.hidden = !els.copilotDrawer.hidden;
+});
+els.copilotClose.addEventListener("click", () => {
+  els.copilotDrawer.hidden = true;
+});
+els.copilotForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  sendCopilotCommand(els.copilotInput.value);
+});
+document.querySelectorAll(".copilot-quick").forEach((btn) => {
+  btn.addEventListener("click", () => sendCopilotCommand(btn.dataset.msg || ""));
+});
+
+// Web Speech API Voice Input
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec && els.copilotMic) {
+  const rec = new SpeechRec();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  els.copilotMic.addEventListener("click", () => {
+    els.copilotMic.classList.add("mic-active");
+    rec.start();
+  });
+  rec.onresult = (e) => {
+    els.copilotMic.classList.remove("mic-active");
+    const transcript = e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+    if (transcript) sendCopilotCommand(transcript);
+  };
+  rec.onerror = () => els.copilotMic.classList.remove("mic-active");
+  rec.onend = () => els.copilotMic.classList.remove("mic-active");
+} else if (els.copilotMic) {
+  els.copilotMic.hidden = true;
 }
 
 // Cursor Effects
